@@ -1,112 +1,78 @@
 # Design — Martin Vila
 
-A locked design system for this app. Every page redesign reads this file before
-emitting code. Do not regenerate per page — extend or amend this file when the
-system needs to grow.
-
-## Genre
-
-editorial poster, not a quiet index and not a card-stack clone
+A locked design system for this app. Read it before changing any page. Amend
+this file when the system needs to grow; do not restyle one page on its own.
 
 ## World
 
-A shop ticket on gray paper. The name is a condensed stamp across the first
-viewport. Both modes carry a fixed grain. Dark mode is black, white, and
-gray. The stamp, the masthead rule, and the status dot stay in
-that scale. Sections are a stack — identity, scrolling stack, experience,
-pinned work, contribution grid.
+Pen on paper, as a plotter would draw it: even hairlines, outlines and
+hatching. Nothing is filled, except a fully inked contribution cell. Compact
+and minimal: one narrow column, small type.
 
-## Macrostructure family
+## Structure
 
-- Home: Poster Ticket — status line, display name, bio, socials, Madrid clock,
-  then a marquee, a timeline, featured repos, the activity grid.
-- Content pages (about, privacy): the same paper and display titles, smaller
-  than the home stamp.
-- Catalogue pages (projects): the shell paints immediately. The repo list
-  streams behind search params.
+- Shell: `--shell: 40rem`, one column. Header: name, about, projects, locale,
+  theme. Footer: year, source, privacy.
+- Home: ridgelines banner, name, role line, bio, social links. Then Work,
+  Experience, Stack and Activity.
+- Sections are ruled off with a hairline. The label sits in a left column
+  (`--label`) and moves above the content under 36rem. Activity is full width.
+- Rows (repositories, experience): title, one-line muted subtitle, mono meta on
+  the right, hairline between rows.
 
-## Theme — gray paper
+## Colour
 
-- `--color-paper` oklch(96.8% 0 0) · dark oklch(12% 0 0)
-- `--color-ink` oklch(16% 0 0) · dark oklch(94% 0 0)
-- `--color-stamp` oklch(18% 0 0) · dark oklch(92% 0 0)
-- `--color-focus` = stamp
+Tokens live in `tokens.css`. Neutrals have chroma 0 in both themes.
 
-A fixed fractal-noise grain sits over both modes. Chroma stays at 0.
-The contribution grid stays ink at five opacity steps, never GitHub green.
+- `--color-paper` oklch(99% 0 0) · dark oklch(15% 0 0)
+- `--color-ink` oklch(20% 0 0) · dark oklch(93% 0 0)
+- `--color-rule` for hairlines between rows and sections. The header rule is
+  full ink.
+- `--color-accent` is ballpoint blue. It is used once: the ridgelines drawing.
+  Do not use it for links, focus rings or states.
 
 ## Typography
 
-- Display: Barlow Condensed, weight 700, uppercase only on the home name.
-- Body: Geist Sans. Geist Mono for the clock, dates, and counts.
-- Body size stays `--text-md`. Measure 62ch.
+Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
+(14px). Page titles are `--text-lg`, weight 500. No uppercase labels.
 
-## Shell
+## Drawing rules
 
-- `--shell: 68rem`. One column. The marquee bleeds to the shell padding.
-- Masthead keeps wordmark, about, projects, locale, sound, theme. Under
-  40rem it is two fixed rows — wordmark + controls, then the links — so label
-  length in either language never changes its height.
+- Lines are `--stroke` (1px). Corners are `--radius` (2px) or square.
+- Icons are 1.5px outlines with no fills.
+- Links are muted text. On hover the pen draws a 1px underline from the left
+  and the text turns ink. The current page or option stays underlined.
+- Buttons are outlined. On hover they fill with a diagonal hatch.
+- Contribution cells are outlined squares. Level 0 is a faint outline, 1 an ink
+  outline, 2 one diagonal stroke, 3 a hatch, 4 inked in. Never grey fills and
+  never GitHub green.
 
 ## Motion
 
-Transform and opacity only. `--ease-out` for everything that settles,
-`--dur-micro` 120ms / `--dur-short` 200ms / `--dur-long` 400ms. Hover motion
-is gated to `(hover: hover) and (pointer: fine)`. Reduced motion zeroes every
-duration and delay, including view transitions.
-
-- Sections rise once on mount (opacity + 10px). The home name stamps in from
-  a 1.04 scale. Timeline rows and repo rows cascade by `--i` (35–40ms steps).
-  Mount fades start at opacity 0.01, never 0: Chrome drops text first painted
-  at 0 from Largest Contentful Paint, which would hand LCP to the clock.
-- Stack names scroll on a 28s linear marquee and pause on hover. Marks are
-  server HTML drawing from one `/skills.svg` sprite; a single shared tip
-  (ink, 140ms rise) follows the hovered or focused mark.
-- The open-to-work dot pulses on transform and opacity only (never
-  `box-shadow`).
-- The grain is a 256px noise tile repeated over a fixed layer, never a live
-  viewport-sized filter and never a blend mode.
-- Press: every control, chip, button and skill mark squashes to 0.97 on
-  `:active` (icon controls 0.94). Chips lift 1px on hover. Repo rows go
-  ink-on-paper on the mark and fill the star on hover; the row itself stays
-  color-only. Skill marks lift and grow 1.15 on hover.
-- The masthead nav is a `Segment`: a rubber thumb slides to the current page.
-- Route changes are React `<ViewTransition>`s. The old document fades out in
-  `--dur-micro`; the new one shows live so its mount cascade plays. The
-  masthead is anchored by `view-transition-name`, the colophon morphs.
-- Projects catalogue: the skeleton exits (`bones-out`), the rows enter
-  (`rows-in`) through the same Suspense boundary.
-- Theme flips behind a 420ms circular wipe from the toggle via
-  `document.startViewTransition`. Skipped without support or under reduced
-  motion. Body colours never transition on their own.
-- The contribution grid sweeps in column by column (6ms per week) the first
-  time it scrolls into view. Until then the 365 cells are `content-visibility:
-  hidden` behind a fixed-height sheet, so they cost nothing at first paint and
-  the page never shifts. If scripts never run, a 1.5s CSS unlock shows them.
-
-## Sound
-
-Synthesised on a shared bus: master gain 0.9 into a soft compressor so peaks
-are tamed and quiet voices still read. Each interaction has its own voice.
-
-- Press (buttons, chips): a 2.6kHz click plus a 60ms square drop 420→170Hz.
-- Navigate (same-site links): the click plus a square drop 620→300Hz.
-- Hover (mouse only, 70ms throttle): an 18ms sine tick 1500→1300Hz.
-- Keyboard focus: a 45ms triangle at 720Hz.
-- Switch (locale): two square notes 440 then 587Hz.
-- Theme: a filtered noise sweep 500→2600Hz under a triangle rise 330→660Hz.
-- Mute: a falling triangle pair; unmute: a rising 523/659/784Hz arpeggio.
-  A header toggle persists mute in `localStorage` under `sound:v1`. Elements opt
-  into a voice with `data-sound="press|switch|theme"`.
+- The ridgelines canvas is the one decoration. It strokes in its CSS `color`,
+  stops while off-screen and draws one still frame under reduced motion.
+- Route changes are React `<ViewTransition>`s: the old page fades out in
+  `--dur-micro`, the new one fades in. The masthead is anchored by
+  `view-transition-name`.
+- The theme flips behind a 420ms circular wipe from the toggle via
+  `document.startViewTransition`.
+- Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
+  zeroes every duration.
+- No mount animations, no sound, no grain.
 
 ## Rendering
 
-- Home activity and featured repos are `use cache` and belong in the static
-  shell. Project search stays dynamic.
+- Every page is prerendered. GitHub reads are `use cache` and belong in the
+  static shell.
+- The projects page ships the whole cached repo list. Search, sort and paging
+  run in the browser and mirror to the URL with `history.replaceState`. Do not
+  read `searchParams` or `useSearchParams` during render there: either one
+  pushes the list out of the static shell.
 - Repo listing is one GitHub page (a second only if the first is full), cached
-  for days. Do not paginate the whole account on the request path.
+  for days.
 
 ## Product constraint
 
 Personal site for Martín Vila. No invented metrics, no IDE chrome, no copied
-third-party portfolio layout.
+third-party portfolio layout. The ridgelines drawing is adapted from the free
+Ridgelines design on designs.here.

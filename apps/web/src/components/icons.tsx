@@ -2,6 +2,7 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
+/** Every icon is a pen outline: one stroke weight, no fills. */
 function Svg({ children, ...props }: IconProps) {
   return (
     <svg
@@ -11,7 +12,7 @@ function Svg({ children, ...props }: IconProps) {
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="1.75"
+      strokeWidth="1.5"
       viewBox="0 0 24 24"
       width="14"
       {...props}
@@ -59,7 +60,7 @@ export function FileIcon(props: IconProps) {
 
 export function StarIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg height="12" width="12" {...props}>
       <path d="M12 17.75l-6.2 3.25 1.2-6.9L2 9.25l6.9-1L12 2l3.1 6.25 6.9 1-5 4.85 1.2 6.9z" />
     </Svg>
   );
@@ -67,7 +68,7 @@ export function StarIcon(props: IconProps) {
 
 export function ArrowIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg height="12" width="12" {...props}>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </Svg>
   );
@@ -82,12 +83,12 @@ export function SearchIcon(props: IconProps) {
   );
 }
 
-/** Half-filled disc: rotates 180° when the theme flips. */
+/** A disc with one half hatched: rotates 180° when the theme flips. */
 export function ThemeIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg height="16" width="16" {...props}>
       <circle cx="12" cy="12" r="8" />
-      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />
+      <path d="M12 4v16M15 4.6v14.8M18 6.7v10.6" />
     </Svg>
   );
 }

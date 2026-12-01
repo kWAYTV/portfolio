@@ -1,16 +1,12 @@
-import type { PinnedRepo } from "@repo/github";
 import { summarizeContributions } from "@repo/github";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
-import { Suspense } from "react";
 import { ContributionGraph } from "@/components/contribution-graph";
+import { ExperienceList } from "@/components/experience-list";
 import { ArrowIcon } from "@/components/icons";
 import { RepoList } from "@/components/repo-list";
-import { Bone, RowsSkeleton } from "@/components/skeleton";
 import { SocialLinks } from "@/components/social-links";
-import { experience } from "@/modules/about/consts/experience";
-import { LocalClock } from "@/modules/home/components/local-clock";
-import { SkillRail } from "@/modules/home/components/skill-rail";
+import { Ridgelines } from "@/modules/home/components/ridgelines";
+import { stack } from "@/modules/home/consts/stack";
 import { LocaleLink } from "@/modules/i18n/navigation";
 import { PageTransition } from "@/modules/motion/page-transition";
 import { getPageImageUrl } from "@/modules/og/lib/og";
@@ -19,6 +15,7 @@ import {
   getGitHubContributionCalendar,
   getGitHubRepos,
 } from "@/modules/projects/lib/github";
+import { toRepoItem } from "@/modules/projects/lib/query";
 
 export async function generateMetadata() {
   const [locale, t] = await Promise.all([
@@ -34,99 +31,87 @@ export async function generateMetadata() {
   };
 }
 
+/** Fully prerendered: the GitHub reads below are `use cache`. */
 export default async function HomePage() {
   const t = await getTranslations("hero");
-  const tRoot = await getTranslations();
   const tCommon = await getTranslations("common");
   const tAbout = await getTranslations("about");
 
   return (
     <PageTransition>
-      <article className="document">
-        <header className="ticket">
-          <p className="ticket-status">
-            <span aria-hidden="true" className="live-dot" />
-            {t("open")}
-            <span aria-hidden="true">·</span>
-            {t("place")}
-          </p>
+      <article>
+        <header className="page-head">
+          <Ridgelines />
           <h1 className="page-title" data-testid="home-shell">
             {tCommon("siteName")}
           </h1>
-          <p className="role">{t("role")}</p>
+          <p className="role">
+            {t("role")}
+            <span aria-hidden="true">·</span>
+            {t("place")}
+            <span aria-hidden="true">·</span>
+            <span className="status">{t("open")}</span>
+          </p>
           <p className="lede">
             <strong>{t("headline")}</strong> {t("bio")}
           </p>
-          <div className="ticket-foot">
-            <SocialLinks />
-            <LocalClock />
-          </div>
+          <SocialLinks />
         </header>
-        <SkillRail />
+        <FeaturedWork />
         <section aria-labelledby="experience" className="section">
           <div className="section-head">
             <h2 id="experience">{tAbout("experience")}</h2>
-            <LocaleLink className="control" href="/about">
+            <LocaleLink className="link" href="/about">
               {tAbout("title")}
               <ArrowIcon />
             </LocaleLink>
           </div>
-          <ol className="timeline">
-            {experience.map((item, index) => (
-              <li
-                className="timeline-item"
-                key={item.id}
-                style={{ "--i": index } as CSSProperties}
-              >
-                <span
-                  aria-hidden="true"
-                  className="timeline-dot"
-                  data-current={index === 0 ? "true" : undefined}
-                />
-                <div className="timeline-body">
-                  <span className="timeline-title">
-                    {tRoot(`experience.${item.key}.role`)}
-                  </span>
-                  <span className="timeline-sub">
-                    {tRoot(`experience.${item.key}.company`)}
-                  </span>
-                </div>
-                <span className="timeline-meta">
-                  {tRoot(`experience.${item.key}.period`)}
-                </span>
+          <ExperienceList />
+        </section>
+        <section aria-labelledby="stack" className="section is-wide">
+          <div className="section-head">
+            <h2 id="stack">{t("stack")}</h2>
+          </div>
+          <ul className="stack">
+            {stack.map((tool) => (
+              <li key={tool.name}>
+                <a
+                  className="link"
+                  href={tool.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {tool.name}
+                </a>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
-        <Suspense fallback={<WorkSkeleton />}>
-          <FeaturedWork />
-        </Suspense>
-        <Suspense fallback={<ActivitySkeleton />}>
-          <Activity />
-        </Suspense>
+        <Activity />
       </article>
     </PageTransition>
   );
 }
 
-function ActivitySkeleton() {
-  return (
-    <section aria-busy="true" className="section">
-      <div className="section-head">
-        <Bone className="bone-head" />
-      </div>
-      <Bone className="bone-stage" />
-    </section>
-  );
-}
+async function FeaturedWork() {
+  const locale = await getLocale();
+  const t = await getTranslations("projects");
+  const repos = getFeaturedRepos(await getGitHubRepos());
 
-function WorkSkeleton() {
   return (
-    <section aria-busy="true" className="section">
+    <section aria-labelledby="work" className="section">
       <div className="section-head">
-        <Bone className="bone-head" />
+        <h2 id="work">{t("featured")}</h2>
+        <LocaleLink className="link" href="/projects">
+          {t("viewAll")}
+          <ArrowIcon />
+        </LocaleLink>
       </div>
-      <RowsSkeleton count={3} />
+      {repos.length === 0 ? (
+        <p className="meta">{t("noProjects")}</p>
+      ) : (
+        <RepoList repos={repos.map((repo) => toRepoItem(repo, locale))} />
+      )}
     </section>
   );
 }
@@ -146,67 +131,33 @@ async function Activity() {
   return (
     <section
       aria-labelledby="activity"
-      className="section"
+      className="section is-wide"
       data-testid="home-activity"
     >
       <div className="section-head">
         <h2 id="activity">{t("title")}</h2>
       </div>
-      <ContributionGraph days={calendar.days} total={calendar.total} />
-      <dl className="facts">
-        <div>
-          <dd>{numbers.format(stats.activeDays)}</dd>
-          <dt>{t("activeDays")}</dt>
-        </div>
-        <div>
-          <dd>{t("days", { count: stats.longestStreak })}</dd>
-          <dt>{t("longestStreak")}</dt>
-        </div>
-        <div>
-          <dd>{t("days", { count: stats.currentStreak })}</dd>
-          <dt>{t("currentStreak")}</dt>
-        </div>
-      </dl>
-    </section>
-  );
-}
-
-async function FeaturedWork() {
-  const t = await getTranslations("projects");
-  const repos: PinnedRepo[] = getFeaturedRepos(await getGitHubRepos()).map(
-    (repo) => ({
-      description: repo.description,
-      fullName: repo.full_name,
-      language: repo.language,
-      name: repo.name,
-      stars: repo.stargazers_count,
-      url: repo.html_url,
-    })
-  );
-
-  return (
-    <section aria-labelledby="work" className="section">
-      <div className="section-head">
-        <h2 id="work">{t("featured")}</h2>
-        <LocaleLink className="control" href="/projects">
-          {t("viewAll")}
-          <ArrowIcon />
-        </LocaleLink>
+      <div>
+        <ContributionGraph days={calendar.days} total={calendar.total} />
+        <dl className="facts">
+          <div>
+            <dd className="mono">{numbers.format(stats.activeDays)}</dd>
+            <dt>{t("activeDays")}</dt>
+          </div>
+          <div>
+            <dd className="mono">
+              {t("days", { count: stats.longestStreak })}
+            </dd>
+            <dt>{t("longestStreak")}</dt>
+          </div>
+          <div>
+            <dd className="mono">
+              {t("days", { count: stats.currentStreak })}
+            </dd>
+            <dt>{t("currentStreak")}</dt>
+          </div>
+        </dl>
       </div>
-      {repos.length === 0 ? (
-        <p className="meta">{t("noProjects")}</p>
-      ) : (
-        <RepoList
-          repos={repos.map((repo) => ({
-            description: repo.description,
-            key: repo.fullName,
-            language: repo.language,
-            name: repo.name,
-            stars: repo.stars,
-            url: repo.url,
-          }))}
-        />
-      )}
     </section>
   );
 }

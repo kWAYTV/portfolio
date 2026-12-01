@@ -1,49 +1,41 @@
-import { getLocale } from "next-intl/server";
-import type { CSSProperties } from "react";
 import { StarIcon } from "@/components/icons";
 
+/** Already formatted for the locale, so server and browser render the same. */
 export interface RepoItem {
   description: string | null;
   key: string;
   language: string | null;
   name: string;
-  stars: number;
+  starsLabel: string;
   url: string;
 }
 
-function initial(name: string) {
-  const bare = name.includes("/") ? (name.split("/").at(-1) ?? name) : name;
-  return bare.charAt(0).toUpperCase();
-}
-
-export async function RepoList({ repos }: { repos: RepoItem[] }) {
-  const locale = await getLocale();
-  const numbers = new Intl.NumberFormat(locale);
-
+export function RepoList({ repos }: { repos: RepoItem[] }) {
   return (
-    <ul className="repos">
-      {repos.map((repo, index) => (
-        <li key={repo.key} style={{ "--i": index } as CSSProperties}>
+    <ul className="rows">
+      {repos.map((repo) => (
+        <li key={repo.key}>
           <a
-            className="repo"
+            className="row"
             href={repo.url}
             rel="noopener noreferrer"
             target="_blank"
           >
-            <span aria-hidden="true" className="mark">
-              {initial(repo.name)}
-            </span>
-            <span className="repo-body">
-              <span className="repo-name">{repo.name}</span>
+            <span className="row-body">
+              <span className="row-title">
+                <span>{repo.name}</span>
+              </span>
               {repo.description ? (
-                <span className="repo-sub">{repo.description}</span>
+                <span className="row-sub">{repo.description}</span>
               ) : null}
             </span>
-            <span className="repo-meta">
-              {repo.language ? <span>{repo.language}</span> : null}
-              <span className="repo-stars">
+            <span className="row-meta mono">
+              {repo.language ? (
+                <span className="row-language">{repo.language}</span>
+              ) : null}
+              <span className="row-stars">
                 <StarIcon />
-                {numbers.format(repo.stars)}
+                {repo.starsLabel}
               </span>
             </span>
           </a>

@@ -85,8 +85,7 @@ export function ThemeToggle() {
     <button
       aria-label={t(nextTheme)}
       aria-pressed={isDark}
-      className="control icon-control"
-      data-sound="theme"
+      className="icon-button"
       onClick={handleClick}
       title={t(nextTheme)}
       type="button"

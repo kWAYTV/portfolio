@@ -20,16 +20,16 @@ export default function ErrorBoundary({
 
   return (
     <PageTransition>
-      <article className="document">
+      <article>
         <header className="page-head">
           <h1 className="page-title">{t("title")}</h1>
           <p className="lede">{t("description")}</p>
         </header>
-        <p className="segment">
-          <button className="control" onClick={reset} type="button">
+        <p className="actions">
+          <button className="button" onClick={reset} type="button">
             {t("retry")}
           </button>
-          <LocaleLink className="control" href="/">
+          <LocaleLink className="link" href="/">
             {t("home")}
           </LocaleLink>
         </p>

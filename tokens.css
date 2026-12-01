@@ -1,73 +1,49 @@
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4
- * Hallmark · genre: editorial · macrostructure: Poster Ticket · theme: gray paper
- * theme_axes: light / condensed-grotesk / neutral · nav: N1 · footer: Ft2
- * enrichment: none · design-system: design.md
- */
+/* Pen on paper. Neutrals stay at chroma 0; the accent is the one ballpoint
+ * blue and is only used by the ridgelines drawing. See design.md. */
 :root {
-  --color-paper: oklch(96.8% 0 0);
-  --color-paper-2: oklch(93.4% 0 0);
-  --color-paper-3: oklch(88.5% 0 0);
-  --color-rule: oklch(82% 0 0);
-  --color-rule-2: oklch(68% 0 0);
-  --color-ink: oklch(16% 0 0);
-  --color-ink-2: oklch(34% 0 0);
-  --color-muted: oklch(46% 0 0);
-  --color-stamp: oklch(18% 0 0);
-  --color-focus: var(--color-stamp);
-  --color-shadow: oklch(0% 0 0 / 0.08);
+  --color-paper: oklch(99% 0 0);
+  --color-ink: oklch(20% 0 0);
+  --color-ink-2: oklch(38% 0 0);
+  --color-muted: oklch(50% 0 0);
+  --color-rule: oklch(87% 0 0);
+  --color-accent: oklch(47% 0.19 264);
+  --color-focus: var(--color-ink);
 
   --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), var(--font-body);
   --font-mono:
     var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
-  --space-3xs: 0.125rem;
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2.5rem;
-  --space-2xl: 3.5rem;
-  --space-3xl: 5rem;
 
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
-  --text-md: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-
-  --tracking-tight: -0.015em;
+  --text-md: 0.875rem;
+  --text-lg: 1.5rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-micro: 120ms;
   --dur-short: 200ms;
-  --dur-long: 400ms;
 
-  --radius-cell: 2px;
-  --radius-control: 6px;
-  --radius-mark: 8px;
-  --radius-surface: 10px;
+  --radius: 2px;
+  --stroke: 1px;
 
-  --cell: 0.625rem;
+  --cell: 9px;
   --cell-gap: 2px;
 
-  --measure: 62ch;
-  --shell: 68rem;
+  --shell: 40rem;
+  --label: 8.5rem;
 }
 
 .dark {
-  --color-paper: oklch(12% 0 0);
-  --color-paper-2: oklch(16.5% 0 0);
-  --color-paper-3: oklch(22% 0 0);
-  --color-rule: oklch(30% 0 0);
-  --color-rule-2: oklch(44% 0 0);
-  --color-ink: oklch(94% 0 0);
-  --color-ink-2: oklch(80% 0 0);
-  --color-muted: oklch(68% 0 0);
-  --color-stamp: oklch(92% 0 0);
-  --color-focus: var(--color-stamp);
-  --color-shadow: oklch(0% 0 0 / 0.5);
+  --color-paper: oklch(15% 0 0);
+  --color-ink: oklch(93% 0 0);
+  --color-ink-2: oklch(79% 0 0);
+  --color-muted: oklch(66% 0 0);
+  --color-rule: oklch(29% 0 0);
+  --color-accent: oklch(74% 0.13 262);
 }

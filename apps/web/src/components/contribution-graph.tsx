@@ -5,7 +5,7 @@ import { GraphFrame } from "@/components/graph-frame";
 
 const WEEK = 7;
 const LEVELS = [0, 1, 2, 3, 4] as const;
-/** A leading partial month narrower than this only fits its label on wide columns. */
+/** A partial month at either end narrower than this has no room for its label. */
 const SHORT_MONTH_SPAN = 3;
 
 interface MonthMark {
@@ -51,14 +51,15 @@ function buildMonths(
     if (span < 1) {
       return [];
     }
-    return [{ ...mark, short: index === 0 && span < SHORT_MONTH_SPAN, span }];
+    const edge = index === 0 || index === starts.length - 1;
+    return [{ ...mark, short: edge && span < SHORT_MONTH_SPAN, span }];
   });
 }
 
 /**
  * Rendered on the server: a year of cells with their labels already formatted,
  * so the client neither receives the day list nor formats 365 dates on
- * hydration. `GraphFrame` adds the reveal and hover behaviour around it.
+ * hydration. `GraphFrame` adds the hover readout around it.
  */
 export async function ContributionGraph({
   days,
@@ -118,17 +119,12 @@ export async function ContributionGraph({
       {Array.from({ length: offset }, (_, i) => (
         <li aria-hidden="true" className="cell is-empty" key={`pad-${i}`} />
       ))}
-      {days.map((day, index) => (
+      {days.map((day) => (
         <li
           aria-label={describe(day)}
           className="cell"
           data-level={day.level}
           key={day.date}
-          style={
-            {
-              "--col": Math.floor((index + offset) / WEEK),
-            } as CSSProperties
-          }
         />
       ))}
     </GraphFrame>

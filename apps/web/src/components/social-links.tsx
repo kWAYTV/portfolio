@@ -32,7 +32,7 @@ function SocialLink({
 
   return (
     <a
-      className="chip"
+      className="link"
       href={href}
       onClick={handleClick}
       rel="noopener noreferrer"
@@ -46,7 +46,7 @@ function SocialLink({
 
 export function SocialLinks() {
   return (
-    <nav aria-label="Social" className="chips">
+    <nav aria-label="Social" className="socials">
       {socialLinks.map((link) => (
         <SocialLink
           href={link.href}

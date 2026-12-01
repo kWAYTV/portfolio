@@ -7,13 +7,13 @@ export default async function NotFoundPage() {
 
   return (
     <PageTransition>
-      <article className="document">
+      <article>
         <header className="page-head">
           <h1 className="page-title">{t("title")}</h1>
           <p className="lede">{t("description")}</p>
         </header>
         <p>
-          <LocaleLink className="control" href="/">
+          <LocaleLink className="link" href="/">
             {t("home")}
           </LocaleLink>
         </p>

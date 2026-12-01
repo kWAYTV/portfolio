@@ -24,11 +24,7 @@
     "bio": "Servicios backend, aplicaciones web y las herramientas que los rodean. Autodidacta, desde España, actualmente buscando nuevo trabajo y aprendiendo a pinchar.",
     "open": "Disponible",
     "place": "España",
-    "stack": "Stack",
-    "site": "Web de {name}",
-    "time": "Hora local",
-    "soundOn": "Sonido activado",
-    "soundOff": "Sonido desactivado"
+    "stack": "Stack"
   },
   "graph": {
     "title": "Actividad",
@@ -77,7 +73,6 @@
     "viewAll": "Todos los proyectos",
     "search": "Buscar",
     "searchPlaceholder": "Buscar repositorios",
-    "loading": "Leyendo repositorios…",
     "noProjects": "No se encontraron proyectos",
     "projectCount": "{count, plural, one {# proyecto} other {# proyectos}}",
     "matching": "que coinciden con “{query}”",
@@ -89,7 +84,8 @@
       "name": "Nombre"
     },
     "prev": "Anterior",
-    "next": "Siguiente"
+    "next": "Siguiente",
+    "sortBy": "Ordenar por"
   },
   "error": {
     "title": "Algo salió mal",

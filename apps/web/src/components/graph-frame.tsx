@@ -3,19 +3,10 @@
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
 /**
- * `pending` is the server state (cells unrendered, with a no-JS unlock),
- * `armed` means hydrated and waiting for the grid to scroll in, `in` runs the
- * sweep and `undefined` shows everything plainly (reduced motion).
- */
-type Reveal = "armed" | "in" | "pending" | undefined;
-
-/**
- * The interactive shell around a server-rendered contribution grid. It owns
- * the scroll-in reveal and the hover readout; the readout simply echoes the
- * hovered cell's `aria-label`, so no day data crosses to the client.
+ * The interactive shell around a server-rendered contribution grid. The
+ * readout echoes the hovered cell's `aria-label`, so no day data crosses to
+ * the client. On narrow screens the year scrolls sideways and opens on today.
  */
 export function GraphFrame({
   children,
@@ -32,33 +23,14 @@ export function GraphFrame({
   sheetStyle: CSSProperties;
   totalLabel: string;
 }) {
-  const frameRef = useRef<HTMLElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
-  const [reveal, setReveal] = useState<Reveal>("pending");
 
   useEffect(() => {
-    const frame = frameRef.current;
-    if (
-      frame === null ||
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia(REDUCED_MOTION).matches
-    ) {
-      setReveal(undefined);
-      return;
+    const scroller = scrollRef.current;
+    if (scroller) {
+      scroller.scrollLeft = scroller.scrollWidth;
     }
-
-    setReveal("armed");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setReveal("in");
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(frame);
-    return () => observer.disconnect();
   }, []);
 
   const handlePointerOver = useCallback((event: PointerEvent<HTMLElement>) => {
@@ -70,20 +42,22 @@ export function GraphFrame({
   }, []);
 
   return (
-    <figure className="graph" data-reveal={reveal} ref={frameRef}>
-      <div className="graph-sheet" style={sheetStyle}>
-        {months}
-        <ol
-          aria-label={gridLabel}
-          className="graph-grid"
-          onPointerLeave={handlePointerLeave}
-          onPointerOver={handlePointerOver}
-        >
-          {children}
-        </ol>
+    <figure className="graph">
+      <div className="graph-scroll" ref={scrollRef}>
+        <div className="graph-sheet" style={sheetStyle}>
+          {months}
+          <ol
+            aria-label={gridLabel}
+            className="graph-grid"
+            onPointerLeave={handlePointerLeave}
+            onPointerOver={handlePointerOver}
+          >
+            {children}
+          </ol>
+        </div>
       </div>
       <figcaption className="graph-foot">
-        <p aria-live="polite" className="graph-readout">
+        <p aria-live="polite" className="mono">
           {active ?? totalLabel}
         </p>
         {legend}

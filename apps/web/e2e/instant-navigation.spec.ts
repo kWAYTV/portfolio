@@ -38,7 +38,7 @@ test.describe("initial load", () => {
     );
   });
 
-  test("projects shell is served while the catalogue is gated", async ({
+  test("projects shell is served with the catalogue in it", async ({
     baseURL,
     page,
   }) => {
@@ -48,7 +48,7 @@ test.describe("initial load", () => {
       async () => {
         await page.goto(url);
         await expect(page.locator(PROJECTS_SHELL)).toBeVisible();
-        await expect(page.locator(PROJECTS_CATALOGUE)).toHaveCount(0);
+        await expect(page.locator(PROJECTS_CATALOGUE)).toBeVisible();
       },
       { baseURL: new URL(url).origin }
     );
@@ -80,7 +80,7 @@ test.describe("soft navigation", () => {
     });
   });
 
-  test("home -> projects commits the shell, then streams the catalogue", async ({
+  test("home -> projects commits the shell with the catalogue", async ({
     page,
   }) => {
     await page.goto("/");
@@ -90,9 +90,8 @@ test.describe("soft navigation", () => {
     await instant(page, async () => {
       await trigger.click();
       await expect(page.locator(PROJECTS_SHELL)).toBeVisible();
-      await expect(page.locator(PROJECTS_CATALOGUE)).toHaveCount(0);
+      await expect(page.locator(PROJECTS_CATALOGUE)).toBeVisible();
     });
-    await expect(page.locator(PROJECTS_CATALOGUE)).toBeVisible();
   });
 
   test("projects -> home commits the home shell with the activity grid", async ({

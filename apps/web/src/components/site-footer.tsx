@@ -21,14 +21,14 @@ export async function SiteFooter() {
       </span>
       <nav aria-label={t("links")}>
         <a
-          className="control"
+          className="link"
           href="https://github.com/kWAYTV/portfolio"
           rel="noopener noreferrer"
           target="_blank"
         >
           {t("source")}
         </a>
-        <LocaleLink className="control" href="/privacy">
+        <LocaleLink className="link" href="/privacy">
           {t("privacy")}
         </LocaleLink>
       </nav>
