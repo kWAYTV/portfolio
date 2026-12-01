@@ -2,7 +2,8 @@
 
 import { analytics } from "@repo/analytics";
 import { useTranslations } from "next-intl";
-import { type MouseEvent, useCallback, useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { ThemeIcon } from "@/components/icons";
 import { useTheme } from "@/modules/theming/components/theme-provider";

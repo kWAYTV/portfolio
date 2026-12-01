@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import { SearchIcon } from "@/components/icons";
 import { Segment } from "@/components/segment";
 import { LocaleLink } from "@/modules/i18n/navigation";
-import {
-  type ProjectSort,
-  parseProjectSort,
-} from "@/modules/projects/lib/query";
+import type { ProjectSort } from "@/modules/projects/lib/query";
+import { parseProjectSort } from "@/modules/projects/lib/query";
 
 const SORTS: ProjectSort[] = ["updated", "stars", "created", "name"];
 

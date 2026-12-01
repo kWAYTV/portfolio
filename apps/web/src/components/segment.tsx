@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
+import type { ReactNode, RefObject } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 const DILATE_MS = 160;

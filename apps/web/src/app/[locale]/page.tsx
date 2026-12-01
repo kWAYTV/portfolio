@@ -1,6 +1,8 @@
-import { type PinnedRepo, summarizeContributions } from "@repo/github";
+import type { PinnedRepo } from "@repo/github";
+import { summarizeContributions } from "@repo/github";
 import { getLocale, getTranslations } from "next-intl/server";
-import { type CSSProperties, Suspense } from "react";
+import type { CSSProperties } from "react";
+import { Suspense } from "react";
 import { ContributionGraph } from "@/components/contribution-graph";
 import { ArrowIcon } from "@/components/icons";
 import { RepoList } from "@/components/repo-list";

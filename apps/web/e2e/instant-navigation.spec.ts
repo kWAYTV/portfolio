@@ -1,5 +1,6 @@
 import { instant } from "@next/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 /**
  * Static-shell guards. `instant()` locks dynamic data; anything asserted

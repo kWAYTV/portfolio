@@ -6,6 +6,6 @@ allowBuilds:
   "@swc/core": true
   esbuild: true
 catalog:
-  dotenv: ^18.0.9
+  dotenv: ^18.0.10
   typescript: ^7.0.2
   zod: ^4.6.7

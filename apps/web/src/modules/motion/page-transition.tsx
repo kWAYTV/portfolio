@@ -1,4 +1,5 @@
-import { type ReactNode, ViewTransition } from "react";
+import type { ReactNode } from "react";
+import { ViewTransition } from "react";
 
 /**
  * Wraps a page's document. On a route change the outgoing page fades out

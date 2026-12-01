@@ -31,15 +31,15 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.3",
+    "@biomejs/biome": "2.6.9",
     "@repo/config": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "bumpp": "^12.3.0",
     "husky": "latest",
     "lint-staged": "latest",
-    "turbo": "^2.11.10",
+    "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "ultracite": "8.1.0"
+    "ultracite": "8.3.2"
   },
   "packageManager": "pnpm@10.34.9"
 }

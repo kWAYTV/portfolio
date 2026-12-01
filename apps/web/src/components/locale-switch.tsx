@@ -1,7 +1,8 @@
 "use client";
 
 import { analytics } from "@repo/analytics";
-import { config, type Locale } from "@repo/i18n/config";
+import type { Locale } from "@repo/i18n/config";
+import { config } from "@repo/i18n/config";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { Segment } from "@/components/segment";

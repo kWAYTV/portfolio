@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  type CSSProperties,
-  type FocusEvent,
-  type PointerEvent,
-  type ReactNode,
-  useCallback,
-  useState,
-} from "react";
+import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from "react";
+import { useCallback, useState } from "react";
 
 interface Tip {
   label: string;
