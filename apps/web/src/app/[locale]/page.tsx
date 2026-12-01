@@ -41,7 +41,7 @@ export default async function HomePage() {
     <PageTransition>
       <article>
         <header className="station station-hero" data-station="screen">
-          <div>
+          <div data-scene-frame>
             <Ridgelines />
             <h1 className="page-title" data-testid="home-shell">
               {tCommon("siteName")}

@@ -39,8 +39,13 @@ body {
  */
 .scene {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: -1;
+  width: 100%;
+
+  /* The large viewport: a phone toolbar sliding away never resizes it. */
+  height: 100lvh;
   color: var(--color-ink);
   pointer-events: none;
 }

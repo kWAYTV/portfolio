@@ -16,12 +16,26 @@ export const ROUTE = {
 } as const;
 
 /** A run of segments close together in z, so whole runs can be skipped. */
+/**
+ * How a chunk adapts to the viewport. `frame` is stretched to fit the hero
+ * text, `squeeze` narrows in x so a corridor fits a tall screen, `shrink`
+ * scales evenly so turning shapes stay square.
+ */
+export type Fit = "frame" | "shrink" | "squeeze";
+
+/** Half the width of the corridors: the engine fits this to the screen. */
+export const WALL = 4.4;
+
+/** The monitor before fitting: full width and height, centred on y = 0. */
+export const MONITOR = { height: 6.6, width: 9 } as const;
+
 export interface Chunk {
   accent: boolean;
   /** x1 y1 z1 x2 y2 z2, repeated. */
   data: Float32Array;
   /** Smallest z in the chunk (furthest down the route). */
   far: number;
+  fit: Fit;
   /** Largest z in the chunk. */
   near: number;
 }
@@ -106,7 +120,7 @@ class Pen {
     }
   }
 
-  chunks(accent: boolean): Chunk[] {
+  chunks(fit: Fit, accent = false): Chunk[] {
     return [...this.runs.values()].map((run) => {
       let near = Number.NEGATIVE_INFINITY;
       let far = Number.POSITIVE_INFINITY;
@@ -115,16 +129,16 @@ class Pen {
         near = Math.max(near, z);
         far = Math.min(far, z);
       }
-      return { accent, data: new Float32Array(run), far, near };
+      return { accent, data: new Float32Array(run), far, near, fit };
     });
   }
 }
 
 /** A monitor seen from the front: the hero text sits inside its screen. */
 function drawMonitor(pen: Pen) {
-  const y = -0.35;
-  const w = 4.5;
-  const h = 3.3;
+  const y = 0;
+  const w = MONITOR.width / 2;
+  const h = MONITOR.height / 2;
   pen.frame(0, y, 0, w, h);
   pen.frame(0, y, 0, w - 0.22, h - 0.22);
   // The back of the case, a little smaller, joined at the corners.
@@ -149,7 +163,7 @@ function drawMonitor(pen: Pen) {
 
 /** Through the glass: two walls of source, as rows of token-length dashes. */
 function drawCode(pen: Pen, random: () => number) {
-  const wall = 4.4;
+  const wall = WALL;
   const top = 2.9;
   const { codeEnd, codeStart } = ROUTE;
 
@@ -282,30 +296,37 @@ function drawChip(pen: Pen) {
   }
 }
 
-/** Out the bottom: scope traces running to the horizon. */
+/**
+ * Out the bottom: scope traces running to the horizon, along the floor and
+ * mirrored overhead so a tall screen has something above the text too.
+ */
 function drawSignal(pen: Pen) {
-  const floor = -2.2;
+  const level = 2.4;
   const { horizon, signalStart } = ROUTE;
 
-  for (let z = signalStart; z >= horizon; z -= 4) {
-    pen.line([-9, floor, z], [9, floor, z]);
-  }
-  for (const x of [-6, -3, 3, 6]) {
-    const points: Point[] = [];
-    for (let z = signalStart; z >= horizon; z -= 0.5) {
-      const wave = Math.sin(z * 0.9 + x) * Math.sin(z * 0.17 + x * 2);
-      points.push([x, floor + 0.7 + wave * 0.55, z]);
+  for (const side of [-1, 1]) {
+    for (let z = signalStart; z >= horizon; z -= 4) {
+      pen.line([-9, side * level, z], [9, side * level, z]);
     }
-    pen.path(points);
+    for (const x of [-6, -3, 3, 6]) {
+      const points: Point[] = [];
+      for (let z = signalStart; z >= horizon; z -= 0.5) {
+        const wave = Math.sin(z * 0.9 + x) * Math.sin(z * 0.17 + x * 2);
+        points.push([x, side * (level - 0.7 - wave * 0.55), z]);
+      }
+      pen.path(points);
+    }
   }
 }
 
 /**
- * The one accent: the contribution year as a skyline on the horizon, one
- * step per week. Without data it falls back to a plain wave.
+ * The one accent in the scene: the contribution year as a skyline on the
+ * horizon, one step per week, standing above the text. Without data it falls
+ * back to a plain wave.
  */
 function drawYear(pen: Pen, weeks: number[]) {
-  const floor = -2.2;
+  const base = 1.9;
+  const rise = 4.2;
   const span = 22;
   const busiest = Math.max(1, ...weeks);
   const count = weeks.length > 1 ? weeks.length : 53;
@@ -317,22 +338,32 @@ function drawYear(pen: Pen, weeks: number[]) {
       weeks.length > 1
         ? Math.sqrt((weeks[i] ?? 0) / busiest)
         : 0.5 + 0.5 * Math.sin(i * 0.5);
-    points.push([x, floor + 0.3 + level * 5.2, ROUTE.horizon]);
+    points.push([x, base + level * rise, ROUTE.horizon]);
   }
   pen.path(points);
+  pen.line([-span / 2, base, ROUTE.horizon], [span / 2, base, ROUTE.horizon]);
 }
 
 export function buildWorld(weeks: number[]): Chunk[] {
   const random = seeded(1998);
+  const monitor = new Pen();
+  drawMonitor(monitor);
+
   const ink = new Pen();
-  drawMonitor(ink);
   drawCode(ink, random);
   drawBoard(ink, random);
-  drawChip(ink);
   drawSignal(ink);
 
-  const accent = new Pen();
-  drawYear(accent, weeks);
+  const chip = new Pen();
+  drawChip(chip);
 
-  return [...ink.chunks(false), ...accent.chunks(true)];
+  const year = new Pen();
+  drawYear(year, weeks);
+
+  return [
+    ...monitor.chunks("frame"),
+    ...ink.chunks("squeeze"),
+    ...chip.chunks("shrink"),
+    ...year.chunks("squeeze", true),
+  ];
 }
