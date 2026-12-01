@@ -16,7 +16,12 @@
   "footer": {
     "links": "Pie de página",
     "privacy": "privacidad",
-    "source": "código"
+    "source": "código",
+    "game": "Juego de correr",
+    "play": "Toca o pulsa Espacio para correr",
+    "over": "Fin. Toca o pulsa Espacio",
+    "best": "HI",
+    "paused": "En pausa. Toca o pulsa Espacio"
   },
   "hero": {
     "role": "Desarrollador de software",

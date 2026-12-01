@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ContributionGraph } from "@/components/contribution-graph";
 import { ExperienceList } from "@/components/experience-list";
 import { ArrowIcon } from "@/components/icons";
-import { RepoList } from "@/components/repo-list";
+import { RepoCards } from "@/components/repo-list";
 import { SocialLinks } from "@/components/social-links";
 import { DitherWaves } from "@/modules/home/components/dither-waves";
 import { stack } from "@/modules/home/consts/stack";
@@ -68,7 +68,7 @@ export default async function HomePage() {
           </div>
           <ExperienceList />
         </section>
-        <section aria-labelledby="stack" className="section is-wide">
+        <section aria-labelledby="stack" className="section">
           <div className="section-head">
             <h2 id="stack">{t("stack")}</h2>
           </div>
@@ -76,12 +76,19 @@ export default async function HomePage() {
             {stack.map((tool) => (
               <li key={tool.name}>
                 <a
-                  className="link"
+                  className="chip"
                   href={tool.href}
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  {tool.name}
+                  {tool.spoken ? (
+                    <>
+                      <span aria-hidden="true">{tool.name}</span>
+                      <span className="sr-only">{tool.spoken}</span>
+                    </>
+                  ) : (
+                    tool.name
+                  )}
                 </a>
               </li>
             ))}
@@ -110,7 +117,7 @@ async function FeaturedWork() {
       {repos.length === 0 ? (
         <p className="meta">{t("noProjects")}</p>
       ) : (
-        <RepoList repos={repos.map((repo) => toRepoItem(repo, locale))} />
+        <RepoCards repos={repos.map((repo) => toRepoItem(repo, locale))} />
       )}
     </section>
   );
@@ -131,7 +138,7 @@ async function Activity() {
   return (
     <section
       aria-labelledby="activity"
-      className="section is-wide"
+      className="section"
       data-testid="home-activity"
     >
       <div className="section-head">

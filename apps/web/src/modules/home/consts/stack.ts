@@ -1,9 +1,16 @@
-/** Each tool links to its official homepage. */
-export const stack = [
+/**
+ * Each tool links to its official homepage. `spoken` is a fuller link text
+ * for the few names too short to describe where a link goes.
+ */
+export const stack: ReadonlyArray<{
+  href: string;
+  name: string;
+  spoken?: string;
+}> = [
   { href: "https://www.python.org/", name: "Python" },
   { href: "https://www.typescriptlang.org/", name: "TypeScript" },
   { href: "https://tc39.es/", name: "JavaScript" },
-  { href: "https://go.dev/", name: "Go" },
+  { href: "https://go.dev/", name: "Go", spoken: "Go programming language" },
   { href: "https://www.c-language.org/", name: "C" },
   { href: "https://isocpp.org/", name: "C++" },
   { href: "https://www.rust-lang.org/", name: "Rust" },
@@ -24,4 +31,4 @@ export const stack = [
   { href: "https://git-scm.com/", name: "Git" },
   { href: "https://expo.dev/", name: "Expo" },
   { href: "https://rekordbox.com/en/", name: "Rekordbox" },
-] as const;
+];

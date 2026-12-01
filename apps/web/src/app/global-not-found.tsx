@@ -49,6 +49,7 @@ export default async function GlobalNotFound() {
           dangerouslySetInnerHTML={{ __html: themeBootScript }}
         />
         <div aria-hidden="true" className="topband" />
+        <div aria-hidden="true" className="bottomband" />
         <div className="site-shell">
           <header className="masthead">
             <a className="wordmark" href={localePath(locale, "/")}>

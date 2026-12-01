@@ -13,13 +13,13 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (rank) => (rank + 0.5) / 16
 );
 
-/** How far down the band's edge reaches at column `x`, as a share of the height. */
+/** How far down the solid reaches at column `x`, as a share of the height. */
 function crest(x: number, t: number) {
   return (
-    0.3 +
-    0.13 * Math.sin(x * 0.021 + t) +
-    0.08 * Math.sin(x * 0.047 - t * 1.6) +
-    0.06 * Math.sin(x * 0.009 + t * 0.5)
+    0.24 +
+    0.11 * Math.sin(x * 0.017 + t) +
+    0.07 * Math.sin(x * 0.041 - t * 1.6) +
+    0.05 * Math.sin(x * 0.008 + t * 0.5)
   );
 }
 
@@ -31,8 +31,8 @@ function tone(depth: number, t: number) {
   if (depth <= 0) {
     return 1;
   }
-  const fade = Math.max(0, 1 - depth * 1.45);
-  const swell = 0.5 + 0.5 * Math.cos(depth * 30 - t * 2.4);
+  const fade = Math.max(0, 1 - depth * 1.4);
+  const swell = 0.5 + 0.5 * Math.cos(depth * 28 - t * 2.4);
   return fade * fade * (0.35 + 0.65 * swell);
 }
 
@@ -57,17 +57,19 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
 }
 
 /**
- * The lower edge of the top band: waves in ordered dither, one canvas pixel
- * per printed dot. Paints about twelve times a second, stops off-screen, and
- * draws one still frame under reduced motion.
+ * The lower edge of the hero block: its solid colour breaking into waves of
+ * ordered dither. One canvas pixel per printed dot. Paints about twelve times
+ * a second, stops off-screen, and draws one still frame under reduced motion.
+ * Until the first frame, CSS shows a still dissolve in its place.
  */
 export function DitherWaves() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
+    const host = canvas?.parentElement;
     const ctx = canvas?.getContext("2d");
-    if (!(canvas && ctx)) {
+    if (!(canvas && host && ctx)) {
       return;
     }
 
@@ -82,6 +84,7 @@ export function DitherWaves() {
         last = now;
         ctx.fillStyle = getComputedStyle(canvas).color;
         paint(ctx, canvas.width, canvas.height, now * SPEED);
+        host.dataset.live = "true";
       }
       if (seen && !still) {
         frame = requestAnimationFrame(draw);
@@ -114,11 +117,8 @@ export function DitherWaves() {
     });
     const themed = new MutationObserver(start);
 
-    const host = canvas.parentElement;
-    if (host) {
-      sized.observe(host);
-      watched.observe(host);
-    }
+    sized.observe(host);
+    watched.observe(host);
     themed.observe(document.documentElement, {
       attributeFilter: ["class"],
       attributes: true,

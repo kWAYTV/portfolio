@@ -5,80 +5,110 @@ this file when the system needs to grow; do not restyle one page on its own.
 
 ## World
 
-Dither. Everything decorative is printed in square dots on one grid, the way
-an early screen or a cheap press shows tone. The site should feel fast: one
-compact column, nothing to scroll through for its own sake, and every change
-of view prints in a few steps.
-
-## The grid
-
-- One printed dot is `--dot` (2px) in CSS-drawn details, and a 3px square on a
-  4px pitch in the tiles.
-- Tone is ordered dither on a 4×4 Bayer matrix. Never a blur, a gradient or
-  an opacity fade where a dither can do the job.
-- `apps/web/scripts/dither.mjs` generates `src/dither.css`: the tiles as SVG
-  data URIs, used as CSS masks so any colour shows through them. Re-run it
-  after changing a value; do not edit the output.
-  - `--dither-grid`, `--dither-quarter`, `--dither-half`: flat tones.
-  - `--dither-fade-y`, `--dither-fade-x`: solid dissolving to nothing.
-  - `--dither-wipe-y`, `--dither-wipe-x`: the same, longer, for transitions.
+A professional, clear portfolio in black and white, with one dithered
+picture. Light is black print on white paper; dark is the same picture
+inverted. The page itself is plain and quiet. It should feel fast: one compact
+column, nothing to scroll through for its own sake.
 
 ## Where the dither goes
 
-- **The band.** A solid blue strip across the top of every page holds the
-  masthead. Under it the blue dissolves into dots: a static mask on inner
-  pages (`.page-head::before`), moving waves on the home page (`DitherWaves`).
-- **Rules.** A divider is a row of dots, never a line.
-- **Links.** Muted text. On hover a dotted underline prints from the left, in
-  steps. The current page or option keeps it.
-- **Buttons.** Outlined. On hover they fill with a quarter tone of the ink.
-- **Repository rows.** On hover a patch of blue prints at the left of the row
-  and dissolves across it.
-- **Contribution cells.** A day is a patch of dots: empty outline, quarter
-  tone, checker, three quarters, solid. Never grey fills, never GitHub green.
-- **Status.** The open-to-work mark is a square, not a round dot.
+Dither is the picture, not the furniture. It appears in exactly these places,
+and nowhere else:
+
+1. **The hero.** On the home page the top band continues into a block of solid
+   ink carrying the name in paper. Its lower edge breaks into waves of ordered
+   dither that dissolve into the page (`DitherWaves`). Inner pages get a short
+   static dissolve under the band instead.
+2. **The contribution grid.** A day is a patch of dots: empty outline, quarter
+   tone, checker, three quarters, solid. Never grey fills, never GitHub green.
+3. **Transitions and the menu.** See Motion.
+4. **The footer game.** See below.
+
+Do not add dotted rules, patterned thumbnails, dot-matrix type or textured
+margins. That was tried and read as noise.
+
+## The grid
+
+- Tone is ordered dither on a 4×4 Bayer matrix: a 3px square on a 4px pitch.
+- `apps/web/scripts/dither.mjs` generates `src/dither.css`: the tiles as SVG
+  data URIs, used as CSS masks so any colour shows through them. Re-run it
+  after changing a value; do not edit the output.
+- Canvases (waves, game) hold one pixel per dot and are masked with
+  `--dither-grid`, which cuts the gaps between dots.
 
 ## Structure
 
-- Shell: `--shell: 40rem`, one column. Masthead on the band: name, about,
-  projects, locale, theme. Footer: year, source, privacy.
-- Home: waves, name, role line, bio, social links. Then Work, Experience,
-  Stack and Activity.
-- A section has its label in a left column (`--label`), which moves above the
-  content under 36rem. Stack and Activity are full width.
+- Shell: `--shell: 40rem`, one column.
+- A solid ink band across the top holds the masthead: name, about, projects,
+  a globe that opens the language menu, the theme toggle. A matching band at
+  the bottom holds the footer.
+- Home: hero (name, role line, bio, social links), then Work as three cards,
+  Experience, Stack as chips, and Activity.
+- Sections are separated by a hairline, with a small label row on top.
 - Rows (repositories, experience): title, one-line muted subtitle, mono meta on
   the right. Repository rows are always two lines tall, and a paged list is
   padded to a full page so the pager never moves.
+- Anything standing on ink (masthead, hero, footer) remaps the ink tokens to
+  paper, so the same components work there unchanged.
 
 ## Colour
 
-Tokens live in `tokens.css`. Neutrals have chroma 0 in both themes.
+Tokens live in `tokens.css`. Chroma is 0 everywhere: black, white and greys.
 
-- `--color-paper` oklch(98.5% 0 0) · dark oklch(13% 0 0)
-- `--color-ink` oklch(18% 0 0) · dark oklch(94% 0 0)
-- One blue. `--color-band` is the solid it is printed in (band and waves) and
-  carries `--color-on-band` text in both themes. `--color-accent` is the same
-  blue tuned to read on each theme's paper, for dithered details.
-- Text, links and focus rings stay ink. Blue is for the print.
+- `--color-paper` oklch(98.5% 0 0) · dark oklch(12% 0 0)
+- `--color-ink` oklch(16% 0 0) · dark oklch(95% 0 0)
+- `--color-band` is the ink the bands and hero are printed in;
+  `--color-on-band` is the paper that reads on it.
+- No hue anywhere.
 
 ## Typography
 
 Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
-(14px). Page titles are `--text-lg`, weight 500. No uppercase labels.
+(15px). Page titles are `--text-lg`, weight 600; the home name is `--text-xl`.
+No uppercase labels, no display or novelty faces.
+
+The font families are declared on `<body>`, where next/font defines the
+variables they point at. Declared on `:root` they silently resolve to nothing.
+
+## Components
+
+- Links: muted text that turns ink on hover; the current one is underlined.
+- Buttons: outlined, inverting on hover. Chips: hairline outline, darker on
+  hover.
+- Cards: hairline outline, 6px radius, border darkens on hover.
+- Language menu: a globe button and a small panel. The panel keeps the page's
+  own palette whatever its button stands on.
 
 ## Motion
 
-- Every change of view is the same move: the new picture prints over the old
-  one through a band of dissolving dots, with `steps()` timing. Pages print
-  left to right in `--dur-wipe`; the theme prints top to bottom. Both are CSS
-  masks on the view-transition pseudo-elements, with no script.
-- Anything that moves does so in steps, not eased: the underline, the row
-  patch, the theme dial.
-- The waves are one small canvas with a pixel per dot, painted about twelve
-  times a second, stopped off-screen and still under reduced motion.
+- **Between pages** the content is replaced: the old page goes at once and the
+  new one prints in four dither passes (`dissolve`). It has no direction,
+  because moving between these pages is lateral.
+- **The ink ground** is animated on its own, under the content. `ground` (the
+  hero's block) exists only on home: it collapses upward when you leave and
+  grows when you arrive. `edge` (the dithered lower edge) exists on every
+  page and rides between its two positions, attached to the ground.
+- **Language and theme** re-render the whole document, so they are
+  transitions of the root, started by hand: language dissolves, theme prints
+  down the screen behind a band of dots. The language menu opens the same way.
+- The waves paint about twelve times a second, stop off-screen, and are one
+  still frame under reduced motion. Before the first frame a CSS dissolve
+  stands in, so the hero never depends on script.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-- No scroll-driven scenes, no mount animations, no sound.
+
+## The footer game
+
+A small endless runner in the footer, drawn in the same dots. It is its own
+chunk, fetched when the footer nears the screen. Tap, Space or the up arrow
+starts it and jumps; keys only count while it has focus, so Space still
+scrolls the page.
+
+The feel rules (see `modules/game/runner.ts`): a held press jumps higher than
+a tap; a press just before landing is remembered; the gap between obstacles is
+measured in time so a jump is always possible; birds appear only once it is
+fast; the strip flips to its negative every 700 points; presses are ignored
+for a moment after a crash; it pauses when it leaves the screen.
 
 ## Rendering
 
@@ -86,10 +116,11 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
   static shell.
 - The projects page ships the whole cached repo list. Search, sort and paging
   run in the browser and mirror to the URL with `history.replaceState`. Do not
-  read `searchParams` or `useSearchParams` during render there: either one
-  pushes the list out of the static shell.
-- Repo listing is one GitHub page (a second only if the first is full), cached
-  for days.
+  read `searchParams` or `useSearchParams` during render there.
+- Do not prefetch the other locale with the router. It hung the home page for
+  first-time visitors (Lighthouse reported the page as unresponsive).
+- Lighthouse is 100 in all four categories on every page. Keep it there: run
+  it against a production build before merging visual changes.
 
 ## Product constraint
 

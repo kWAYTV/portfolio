@@ -1,20 +1,16 @@
-/* Dither. Neutrals stay at chroma 0. One blue: `--color-band` is the solid it
- * is printed in (the top band and the waves), `--color-accent` the same blue
- * tuned to read on the paper of each theme. See design.md. */
+/* Dither, in black and white. Light is black print on white paper; dark is
+ * the same picture inverted. Greys only where a tone is needed, never a hue.
+ * See design.md. */
 :root {
   --color-paper: oklch(98.5% 0 0);
-  --color-ink: oklch(18% 0 0);
+  --color-ink: oklch(16% 0 0);
   --color-ink-2: oklch(36% 0 0);
   --color-muted: oklch(50% 0 0);
-  --color-rule: oklch(80% 0 0);
-  --color-band: oklch(47% 0.21 264);
-  --color-on-band: oklch(98.5% 0 0);
-  --color-accent: oklch(47% 0.21 264);
+  --color-rule: oklch(88% 0 0);
+  /* The bands are printed solid in ink and carry paper-coloured text. */
+  --color-band: var(--color-ink);
+  --color-on-band: var(--color-paper);
   --color-focus: var(--color-ink);
-
-  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
@@ -22,37 +18,48 @@
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2.5rem;
+  --space-2xl: 4rem;
 
   --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.875rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
   --text-lg: 1.75rem;
+  --text-xl: 3rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-micro: 120ms;
   --dur-short: 200ms;
-  --dur-wipe: 320ms;
+  --dur-dissolve: 240ms;
+  --dur-move: 320ms;
 
-  --radius: 2px;
+  --radius: 6px;
   --stroke: 1px;
 
-  /* One printed dot: every dithered detail is built from this. */
+  /* One printed dot in the contribution grid. */
   --dot: 2px;
 
   --cell: 8px;
   --cell-gap: 3px;
 
   --shell: 40rem;
-  --label: 8.5rem;
   --band: 3.5rem;
+  /* The footer: the runner's strip plus a band for the links. */
+  --foot: 10.5rem;
 }
 
 .dark {
-  --color-paper: oklch(13% 0 0);
-  --color-ink: oklch(94% 0 0);
+  --color-paper: oklch(12% 0 0);
+  --color-ink: oklch(95% 0 0);
   --color-ink-2: oklch(80% 0 0);
-  --color-muted: oklch(66% 0 0);
-  --color-rule: oklch(34% 0 0);
-  --color-band: oklch(45% 0.21 264);
-  --color-accent: oklch(70% 0.16 262);
+  --color-muted: oklch(64% 0 0);
+  --color-rule: oklch(26% 0 0);
+}
+
+/* The font families are declared on <body>, where next/font defines the
+ * variables they point at. On :root those would not exist yet, and the whole
+ * declaration would be thrown away. */
+body {
+  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }

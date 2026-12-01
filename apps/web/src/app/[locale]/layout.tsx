@@ -38,6 +38,7 @@ export default async function LocaleLayout({ children }: PropsWithChildren) {
           websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
         />
         <div aria-hidden="true" className="topband" />
+        <div aria-hidden="true" className="bottomband" />
         <Providers>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <div className="site-shell">

@@ -16,7 +16,12 @@
   "footer": {
     "links": "Footer",
     "privacy": "privacy",
-    "source": "source"
+    "source": "source",
+    "game": "Runner game",
+    "play": "Tap or press Space to run",
+    "over": "Game over. Tap or press Space",
+    "best": "HI",
+    "paused": "Paused. Tap or press Space"
   },
   "hero": {
     "role": "Software developer",
