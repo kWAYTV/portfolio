@@ -21,8 +21,11 @@ and nowhere else:
    static dissolve under the band instead.
 2. **The contribution grid.** A day is a patch of dots: empty outline, quarter
    tone, checker, three quarters, solid. Never grey fills, never GitHub green.
-3. **Transitions and the menu.** See Motion.
-4. **The footer game.** See below.
+3. **The stack.** Each tool is its logo printed in dots (the silhouette
+   masked with the grid at half scale), resolving to the solid logo on hover.
+   The logos come from one cached sprite, `/skills.svg`.
+4. **Transitions and the menu.** See Motion.
+5. **The footer game.** See below.
 
 Do not add dotted rules, patterned thumbnails, dot-matrix type or textured
 margins. That was tried and read as noise.
@@ -43,7 +46,7 @@ margins. That was tried and read as noise.
   a globe that opens the language menu, the theme toggle. A matching band at
   the bottom holds the footer.
 - Home: hero (name, role line, bio, social links), then Work as three cards,
-  Experience, Stack as chips, and Activity.
+  Experience, Stack as dithered logos, and Activity.
 - Sections are separated by a hairline, with a small label row on top.
 - Rows (repositories, experience): title, one-line muted subtitle, mono meta on
   the right. Repository rows are always two lines tall, and a paged list is
@@ -99,16 +102,16 @@ variables they point at. Declared on `:root` they silently resolve to nothing.
 
 ## The footer game
 
-A small endless runner in the footer, drawn in the same dots. It is its own
-chunk, fetched when the footer nears the screen. Tap, Space or the up arrow
-starts it and jumps; keys only count while it has focus, so Space still
-scrolls the page.
+Pong in the footer, drawn in the same dots (`modules/game/pong.ts`). It is its
+own chunk, fetched when the footer nears the screen. You are the left paddle:
+it follows the pointer or a finger, or the arrow keys. A press or Space
+serves. First to seven. Keys only count while it has focus, so Space and the
+arrows still scroll the page.
 
-The feel rules (see `modules/game/runner.ts`): a held press jumps higher than
-a tap; a press just before landing is remembered; the gap between obstacles is
-measured in time so a jump is always possible; birds appear only once it is
-fast; the strip flips to its negative every 700 points; presses are ignored
-for a moment after a crash; it pauses when it leaves the screen.
+It is tuned to be easy: the paddle goes exactly where you point, the ball
+starts slow and gains a little per hit, and the machine is slower than a
+well-angled shot. It pauses when it leaves the screen. An endless runner was
+tried first and was too hard to play in a strip this small.
 
 ## Rendering
 

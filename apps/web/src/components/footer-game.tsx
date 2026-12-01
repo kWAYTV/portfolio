@@ -1,43 +1,40 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RunnerGame } from "@/modules/game/runner";
+import type { PongGame } from "@/modules/game/pong";
 
-type Phase = "idle" | "over" | "paused" | "playing";
+type Phase = "idle" | "lost" | "paused" | "playing" | "won";
 
-const JUMP_KEYS = new Set([" ", "ArrowUp", "Enter", "w", "W"]);
-const DIVE_KEYS = new Set(["ArrowDown", "s", "S"]);
-const SCORE_DIGITS = 5;
-
-const pad = (value: number) => String(value).padStart(SCORE_DIGITS, "0");
+const SERVE_KEYS = new Set([" ", "Enter"]);
+const UP_KEYS = new Set(["ArrowUp", "w", "W"]);
+const DOWN_KEYS = new Set(["ArrowDown", "s", "S"]);
 
 /**
- * The runner in the footer. The game is its own chunk, fetched when the
- * footer comes near the screen, so the first press is instant and pages that
- * are never scrolled to the bottom never load it. Press, tap, Space or the up
- * arrow starts it and jumps (hold for a higher jump); the down arrow drops.
- * Keys only count while the game has focus, so Space still scrolls the page.
+ * Pong in the footer. The game is its own chunk, fetched when the footer
+ * comes near the screen, so pages that are never scrolled to the bottom never
+ * load it. Your paddle follows the pointer or a finger; a press or Space
+ * serves. Keys only count while the game has focus, so the arrows and Space
+ * still scroll the page everywhere else.
  */
 export function FooterGame({
   labels,
 }: {
   labels: {
-    best: string;
+    cpu: string;
     game: string;
-    over: string;
+    lost: string;
     paused: string;
     play: string;
+    won: string;
+    you: string;
   };
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const game = useRef<RunnerGame | null>(null);
+  const game = useRef<PongGame | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [score, setScore] = useState(0);
-  const [best, setBest] = useState(0);
-  const [night, setNight] = useState(false);
-  const [flash, setFlash] = useState(0);
+  const [score, setScore] = useState({ cpu: 0, you: 0 });
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -53,16 +50,13 @@ export function FooterGame({
           return;
         }
         near.disconnect();
-        const { startRunner } = await import("@/modules/game/runner");
+        const { startPong } = await import("@/modules/game/pong");
         if (cancelled) {
           return;
         }
-        game.current = startRunner(canvas, {
-          onMilestone: () => setFlash((count) => count + 1),
-          onNight: setNight,
-          onOver: setBest,
+        game.current = startPong(canvas, {
           onPhase: setPhase,
-          onScore: setScore,
+          onScore: (you, cpu) => setScore({ cpu, you }),
         });
       },
       { rootMargin: "400px" }
@@ -77,48 +71,60 @@ export function FooterGame({
     };
   }, []);
 
-  const press = useCallback(() => game.current?.press(), []);
-  const release = useCallback(() => game.current?.release(), []);
+  const steer = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    game.current?.steer((event.clientY - box.top) / box.height);
+  }, []);
+  const handlePointerDown = useCallback(
+    (event: PointerEvent<HTMLButtonElement>) => {
+      // Keep following a finger that drifts off the strip mid-rally.
+      event.currentTarget.setPointerCapture(event.pointerId);
+      steer(event);
+      game.current?.press();
+    },
+    [steer]
+  );
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (JUMP_KEYS.has(event.key)) {
+      if (SERVE_KEYS.has(event.key)) {
         event.preventDefault();
-        // A held key repeats: only the first one is a press.
         if (!event.repeat) {
           game.current?.press();
         }
-      } else if (DIVE_KEYS.has(event.key)) {
+      } else if (UP_KEYS.has(event.key)) {
         event.preventDefault();
-        game.current?.dive();
+        game.current?.move(-1);
+      } else if (DOWN_KEYS.has(event.key)) {
+        event.preventDefault();
+        game.current?.move(1);
       }
     },
     []
   );
   const handleKeyUp = useCallback((event: KeyboardEvent<HTMLButtonElement>) => {
-    if (JUMP_KEYS.has(event.key)) {
-      event.preventDefault();
-      game.current?.release();
+    if (UP_KEYS.has(event.key) || DOWN_KEYS.has(event.key)) {
+      game.current?.move(0);
     }
   }, []);
+  const handleBlur = useCallback(() => game.current?.move(0), []);
 
   const hints: Record<Phase, string> = {
     idle: labels.play,
-    over: labels.over,
+    lost: labels.lost,
     paused: labels.paused,
     playing: "",
+    won: labels.won,
   };
 
   return (
     <button
       className="footgame"
-      data-night={night || undefined}
+      onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      onPointerCancel={release}
-      onPointerDown={press}
-      onPointerLeave={release}
-      onPointerUp={release}
+      onPointerDown={handlePointerDown}
+      onPointerMove={steer}
       ref={buttonRef}
       type="button"
     >
@@ -127,13 +133,11 @@ export function FooterGame({
       <span className="footgame-hint">{hints[phase]}</span>
       {phase === "idle" ? null : (
         <span className="footgame-score mono">
-          {best > 0 ? (
-            <span className="footgame-best">
-              {labels.best} {pad(best)}
-            </span>
-          ) : null}
-          <span data-flash={flash > 0 || undefined} key={flash}>
-            {pad(score)}
+          <span>
+            {labels.you} {score.you}
+          </span>
+          <span>
+            {score.cpu} {labels.cpu}
           </span>
         </span>
       )}

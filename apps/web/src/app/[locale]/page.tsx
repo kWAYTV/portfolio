@@ -6,7 +6,9 @@ import { ArrowIcon } from "@/components/icons";
 import { RepoCards } from "@/components/repo-list";
 import { SocialLinks } from "@/components/social-links";
 import { DitherWaves } from "@/modules/home/components/dither-waves";
-import { stack } from "@/modules/home/consts/stack";
+import { skillSites } from "@/modules/home/consts/skill-sites";
+import { skills } from "@/modules/home/consts/skills";
+import { skillSpriteHref, symbolId } from "@/modules/home/lib/skill-sprite";
 import { LocaleLink } from "@/modules/i18n/navigation";
 import { PageTransition } from "@/modules/motion/page-transition";
 import { getPageImageUrl } from "@/modules/og/lib/og";
@@ -73,22 +75,21 @@ export default async function HomePage() {
             <h2 id="stack">{t("stack")}</h2>
           </div>
           <ul className="stack">
-            {stack.map((tool) => (
-              <li key={tool.name}>
+            {skills.map((skill) => (
+              <li key={skill.title}>
                 <a
-                  className="chip"
-                  href={tool.href}
+                  className="stack-mark"
+                  href={skillSites[skill.title]}
                   rel="noopener noreferrer"
                   target="_blank"
+                  title={skill.title}
                 >
-                  {tool.spoken ? (
-                    <>
-                      <span aria-hidden="true">{tool.name}</span>
-                      <span className="sr-only">{tool.spoken}</span>
-                    </>
-                  ) : (
-                    tool.name
-                  )}
+                  <svg aria-hidden="true">
+                    <use href={`${skillSpriteHref}#${symbolId(skill.title)}`} />
+                  </svg>
+                  <span className="sr-only">
+                    {t("site", { name: skill.title })}
+                  </span>
                 </a>
               </li>
             ))}

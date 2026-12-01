@@ -19,11 +19,13 @@ export async function SiteFooter() {
     <footer className="site-footer">
       <FooterGame
         labels={{
-          best: t("best"),
+          cpu: t("cpu"),
           game: t("game"),
-          over: t("over"),
+          lost: t("lost"),
           paused: t("paused"),
           play: t("play"),
+          won: t("won"),
+          you: t("you"),
         }}
       />
       <div className="colophon">

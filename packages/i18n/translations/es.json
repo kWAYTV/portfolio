@@ -17,11 +17,13 @@
     "links": "Pie de página",
     "privacy": "privacidad",
     "source": "código",
-    "game": "Juego de correr",
-    "play": "Toca o pulsa Espacio para correr",
-    "over": "Fin. Toca o pulsa Espacio",
-    "best": "HI",
-    "paused": "En pausa. Toca o pulsa Espacio"
+    "game": "Pong",
+    "play": "Toca o pulsa Espacio para sacar",
+    "paused": "En pausa. Toca o pulsa Espacio",
+    "won": "Ganas. Toca o pulsa Espacio",
+    "lost": "Gana la máquina. Toca o pulsa Espacio",
+    "you": "Tú",
+    "cpu": "CPU"
   },
   "hero": {
     "role": "Desarrollador de software",
@@ -29,7 +31,8 @@
     "bio": "Servicios backend, aplicaciones web y las herramientas que los rodean. Autodidacta, desde España, actualmente buscando nuevo trabajo y aprendiendo a pinchar.",
     "open": "Disponible",
     "place": "España",
-    "stack": "Stack"
+    "stack": "Stack",
+    "site": "Web de {name}"
   },
   "graph": {
     "title": "Actividad",

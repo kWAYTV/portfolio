@@ -17,11 +17,13 @@
     "links": "Footer",
     "privacy": "privacy",
     "source": "source",
-    "game": "Runner game",
-    "play": "Tap or press Space to run",
-    "over": "Game over. Tap or press Space",
-    "best": "HI",
-    "paused": "Paused. Tap or press Space"
+    "game": "Pong",
+    "play": "Tap or press Space to serve",
+    "paused": "Paused. Tap or press Space",
+    "won": "You win. Tap or press Space",
+    "lost": "The machine wins. Tap or press Space",
+    "you": "You",
+    "cpu": "CPU"
   },
   "hero": {
     "role": "Software developer",
@@ -29,7 +31,8 @@
     "bio": "Backend services, web apps, and the tools around them. Self-taught, based in Spain, currently looking for new work and learning to DJ.",
     "open": "Open to work",
     "place": "Spain",
-    "stack": "Stack"
+    "stack": "Stack",
+    "site": "{name} website"
   },
   "graph": {
     "title": "Activity",

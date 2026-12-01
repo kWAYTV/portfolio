@@ -225,14 +225,13 @@ input:focus-visible {
   --color-focus: var(--color-band);
 
   display: grid;
-  gap: 2px;
-  min-width: 9rem;
   padding: var(--space-2xs);
+  font-size: var(--text-xs);
   color: var(--color-ink);
   background: var(--color-paper);
   border: var(--stroke) solid var(--color-rule);
-  border-radius: calc(var(--radius) + var(--space-2xs));
-  box-shadow: 0 8px 24px -8px oklch(0% 0 0 / 0.25);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px -6px oklch(0% 0 0 / 0.25);
 }
 
 .menu-item {
@@ -240,7 +239,7 @@ input:focus-visible {
   gap: var(--space-sm);
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-2xs) var(--space-xs);
   color: var(--color-muted);
   text-transform: capitalize;
   border-radius: var(--radius);
@@ -274,27 +273,19 @@ input:focus-visible {
   color: var(--color-ink);
 }
 
-/* The runner. A strip of the ink ground; the canvas holds one pixel per dot
- * and the grid mask cuts the gaps, like the waves. `touch-action` keeps a
- * fast double tap from zooming the page mid-jump. */
+/* Pong. A strip of the ink ground; the canvas holds one pixel per dot
+ * and the grid mask cuts the gaps, like the waves. `touch-action: none` lets
+ * a finger steer the paddle instead of scrolling the page. */
 .footgame {
   position: relative;
   display: block;
   width: 100%;
   height: calc(var(--foot) - var(--band));
   color: var(--color-ink);
-  touch-action: manipulation;
+  touch-action: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Every 700 points the strip flips to its negative for a while. */
-.footgame[data-night] {
-  --color-ink: var(--color-band);
-  --color-muted: color-mix(in oklab, var(--color-band) 62%, transparent);
-
-  background: var(--color-on-band);
 }
 
 .footgame canvas {
@@ -315,29 +306,20 @@ input:focus-visible {
 }
 
 .footgame-hint {
-  left: var(--space-xs);
+  top: auto;
+  bottom: var(--space-xs);
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
+/* The score sits either side of the net. */
 .footgame-score {
-  right: var(--space-xs);
+  left: 50%;
   display: flex;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   color: var(--color-ink);
-}
-
-.footgame-best {
-  color: var(--color-muted);
-}
-
-/* Every hundred points the score blinks. */
-.footgame-score [data-flash] {
-  animation: blink 160ms steps(2, jump-none) 4;
-}
-
-@keyframes blink {
-  to {
-    opacity: 0;
-  }
+  transform: translateX(-50%);
 }
 
 /* ---------- links and buttons ---------- */
@@ -752,7 +734,41 @@ span.link,
 .stack {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  gap: var(--space-md);
+}
+
+/* A tool is its logo, printed in dots: the silhouette is masked with the
+ * print grid at half scale, so a small mark still gets enough dots to read.
+ * Pointing at one resolves it to the solid logo. */
+.stack-mark {
+  display: block;
+  color: var(--color-ink-2);
+  transition: color var(--dur-micro) ease-out;
+}
+
+.stack-mark svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  mask: var(--dither-grid) 0 0 / 8px 8px;
+}
+
+.stack-mark:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-mark:hover {
+    color: var(--color-ink);
+  }
+
+  .stack-mark:hover svg {
+    mask: none;
+  }
+}
+
+.stack-mark:focus-visible svg {
+  mask: none;
 }
 
 /* ---------- projects ---------- */
