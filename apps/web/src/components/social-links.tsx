@@ -3,10 +3,8 @@
 import { analytics } from "@repo/analytics";
 import { useCallback } from "react";
 import { FileIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
-import {
-  type SocialIcon,
-  socialLinks,
-} from "@/modules/home/consts/social-links";
+import type { SocialIcon } from "@/modules/home/consts/social-links";
+import { socialLinks } from "@/modules/home/consts/social-links";
 
 const ICONS = {
   fileText: FileIcon,
@@ -34,7 +32,7 @@ function SocialLink({
 
   return (
     <a
-      className="chip"
+      className="link"
       href={href}
       onClick={handleClick}
       rel="noopener noreferrer"
@@ -48,7 +46,7 @@ function SocialLink({
 
 export function SocialLinks() {
   return (
-    <nav aria-label="Social" className="chips">
+    <nav aria-label="Social" className="socials">
       {socialLinks.map((link) => (
         <SocialLink
           href={link.href}

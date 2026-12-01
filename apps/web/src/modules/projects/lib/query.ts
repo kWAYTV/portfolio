@@ -1,18 +1,55 @@
 import type { GitHubRepo } from "@repo/github";
+import type { RepoItem } from "@/components/repo-list";
 
-export const PROJECTS_PER_PAGE = 8;
+export const PROJECTS_PER_PAGE = 10;
 
 export type ProjectSort = "updated" | "stars" | "created" | "name";
 
-export function parseProjectSort(value?: string): ProjectSort {
+/** A repo row plus the fields the browser sorts and searches on. */
+export interface ProjectItem extends RepoItem {
+  createdAt: number;
+  haystack: string;
+  pushedAt: number;
+  stars: number;
+}
+
+export function parseProjectSort(value?: string | null): ProjectSort {
   if (value === "stars" || value === "created" || value === "name") {
     return value;
   }
   return "updated";
 }
 
+export function toRepoItem(repo: GitHubRepo, locale: string): RepoItem {
+  return {
+    description: repo.description,
+    key: String(repo.id),
+    language: repo.language,
+    name: repo.name,
+    starsLabel: new Intl.NumberFormat(locale).format(repo.stargazers_count),
+    url: repo.html_url,
+  };
+}
+
+export function toProjectItem(repo: GitHubRepo, locale: string): ProjectItem {
+  return {
+    ...toRepoItem(repo, locale),
+    createdAt: Date.parse(repo.created_at),
+    haystack: [
+      repo.name,
+      repo.full_name,
+      repo.description ?? "",
+      ...repo.topics,
+    ]
+      .join(" ")
+      .toLowerCase(),
+    pushedAt: Date.parse(repo.pushed_at),
+    stars: repo.stargazers_count,
+  };
+}
+
 export function queryProjects(
-  repos: GitHubRepo[],
+  items: ProjectItem[],
   {
     page,
     q,
@@ -25,33 +62,19 @@ export function queryProjects(
 ) {
   const query = q.trim().toLowerCase();
   const filtered = query
-    ? repos.filter((repo) => {
-        const haystack = [
-          repo.name,
-          repo.full_name,
-          repo.description ?? "",
-          ...repo.topics,
-        ]
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(query);
-      })
-    : repos;
+    ? items.filter((item) => item.haystack.includes(query))
+    : items;
 
   const sorted = filtered.toSorted((a, b) => {
     switch (sort) {
       case "stars":
-        return b.stargazers_count - a.stargazers_count;
+        return b.stars - a.stars;
       case "created":
-        return (
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
+        return b.createdAt - a.createdAt;
       case "name":
         return a.name.localeCompare(b.name);
       default:
-        return (
-          new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime()
-        );
+        return b.pushedAt - a.pushedAt;
     }
   });
 

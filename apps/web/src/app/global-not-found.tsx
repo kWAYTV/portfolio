@@ -48,7 +48,6 @@ export default async function GlobalNotFound() {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme bootstrap, no user input
           dangerouslySetInnerHTML={{ __html: themeBootScript }}
         />
-        <div className="paper-grain" />
         <div className="site-shell">
           <header className="masthead">
             <a className="wordmark" href={localePath(locale, "/")}>
@@ -56,20 +55,20 @@ export default async function GlobalNotFound() {
             </a>
           </header>
           <main className="site-main">
-            <article className="document">
+            <article>
               <header className="page-head">
                 <h1 className="page-title">{messages.notFound.title}</h1>
                 <p className="lede">{messages.notFound.description}</p>
               </header>
               <p>
-                <a className="control" href={localePath(locale, "/")}>
+                <a className="link" href={localePath(locale, "/")}>
                   {messages.notFound.home}
                 </a>
               </p>
             </article>
           </main>
           <footer className="colophon">
-            <a className="control" href={localePath(locale, "/privacy")}>
+            <a className="link" href={localePath(locale, "/privacy")}>
               {messages.footer.privacy}
             </a>
           </footer>

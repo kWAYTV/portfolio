@@ -16,7 +16,7 @@ export default async function PrivacyPage() {
 
   return (
     <PageTransition>
-      <article className="document">
+      <article>
         <header className="page-head">
           <h1 className="page-title">{t("title")}</h1>
           <p className="lede">{t("subtitle")}</p>
@@ -25,22 +25,22 @@ export default async function PrivacyPage() {
           <div className="section-head">
             <h2>{t("cookiesTitle")}</h2>
           </div>
-          <p className="page-copy">{t("cookiesBody")}</p>
+          <p className="copy">{t("cookiesBody")}</p>
         </section>
         <section className="section">
           <div className="section-head">
             <h2>{t("analyticsTitle")}</h2>
           </div>
-          <p className="page-copy">{t("analyticsBody")}</p>
+          <p className="copy">{t("analyticsBody")}</p>
         </section>
         <section className="section">
           <div className="section-head">
             <h2>{t("choicesTitle")}</h2>
           </div>
-          <p className="page-copy">{t("choicesBody")}</p>
-          <p>
+          <div>
+            <p className="copy">{t("choicesBody")}</p>
             <CookiePreferencesButton />
-          </p>
+          </div>
         </section>
       </article>
     </PageTransition>

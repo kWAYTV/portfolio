@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     // One ~9KB stylesheet: inlining it removes the only render-blocking request.
     inlineCss: true,
   },
+  partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
 };

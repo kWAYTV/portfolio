@@ -66,14 +66,15 @@ export function CookieBanner() {
   return (
     <aside className="cookie-banner">
       <LocaleLink href="/privacy">{t("bannerText")}</LocaleLink>
-      <div className="cookie-actions">
+      <div className="actions">
         <ConsentButton
-          className="cookie-accept"
+          className="button"
           label={t("accept")}
           onConsent={setConsent}
           value="accepted"
         />
         <ConsentButton
+          className="link"
           label={t("decline")}
           onConsent={setConsent}
           value="declined"

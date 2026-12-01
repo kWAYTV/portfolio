@@ -2,10 +2,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { OgImage } from "@/modules/og/components/og-image";
+import type { PagePath } from "@/modules/og/lib/og";
 import {
   getPageImageSegments,
   LOCALE_LIST,
-  type PagePath,
   pathToSegments,
   STATIC_PAGE_TYPES,
   segmentsToPagePath,

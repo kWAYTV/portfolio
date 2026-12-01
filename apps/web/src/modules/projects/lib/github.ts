@@ -2,11 +2,11 @@ import "server-only";
 
 import { Octokit } from "@octokit/rest";
 import { env } from "@repo/env/web";
+import type { PinnedRepo } from "@repo/github";
 import {
   getGitHubContributions as getContributions,
   getGitHubPinnedRepos as getPinned,
   getGitHubRepos as getRepos,
-  type PinnedRepo,
 } from "@repo/github";
 import { cacheLife, cacheTag } from "next/cache";
 
