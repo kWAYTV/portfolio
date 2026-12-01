@@ -29,7 +29,7 @@ export default async function ProjectsPage() {
 
   return (
     <PageTransition>
-      <article>
+      <article className="station station-page" data-station="code">
         <header className="page-head">
           <h1 className="page-title" data-testid="projects-shell">
             {t("title")}

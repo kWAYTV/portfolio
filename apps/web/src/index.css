@@ -34,52 +34,73 @@ body {
 }
 
 /*
- * Dot-grid notebook paper in the page margins. A paper-coloured sheet with two soft holes drifts
- * over the dots, so they surface and fade in slow pools. Only the sheet's
- * transform animates: its mask is rasterised once and the compositor moves it.
+ * The descent: one canvas fixed under every page (modules/scene). It strokes
+ * in this colour. The page is ordinary HTML scrolling over it.
  */
-.paper {
+.scene {
   position: fixed;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
+  color: var(--color-ink);
   pointer-events: none;
-  background-image: radial-gradient(
-    var(--color-dot) var(--stroke),
-    transparent 1.5px
-  );
-  background-size: 1.125rem 1.125rem;
-
-  /* Dots stay in the margins and fade out before the reading column. */
-  mask-image: linear-gradient(
-    to right,
-    #000 calc(50% - var(--shell) / 2 - 7rem),
-    transparent calc(50% - var(--shell) / 2 - 1rem),
-    transparent calc(50% + var(--shell) / 2 + 1rem),
-    #000 calc(50% + var(--shell) / 2 + 7rem)
-  );
 }
 
-.paper::after {
+.scene canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * A station is a stretch of page that moves the camera while it crosses the
+ * middle of the screen. Stations tile, and the air between their blocks is
+ * where the scene shows. Every block carries its own pool of paper, so
+ * reading never depends on what the scene is doing behind it.
+ */
+.station {
+  padding-block: 18vh;
+}
+
+.station > * {
+  position: relative;
+  isolation: isolate;
+}
+
+.station > *::before {
   position: absolute;
-  inset: -25%;
+  inset: calc(var(--space-md) * -1) calc(var(--space-lg) * -1);
+  z-index: -1;
   content: "";
   background: var(--color-paper);
-  mask-image:
-    radial-gradient(circle at 32% 34%, transparent, #000 24%),
-    radial-gradient(circle at 68% 62%, transparent, #000 28%);
-  mask-composite: intersect;
-  animation: paper-drift 40s ease-in-out infinite alternate;
+  border-radius: var(--space-lg);
+  box-shadow: 0 0 var(--space-lg) var(--space-md) var(--color-paper);
+  opacity: 0.9;
 }
 
-@keyframes paper-drift {
-  from {
-    transform: translate3d(-10%, -6%, 0);
-  }
+.station > .section {
+  border-top: 0;
+}
 
-  to {
-    transform: translate3d(10%, 8%, 0);
-  }
+/* The opening screen: the hero sits inside the monitor, mid-viewport. */
+.station-hero {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - 6rem);
+  padding-block: 0;
+}
+
+.station-hero > *::before {
+  opacity: 0.72;
+}
+
+/* Inner pages: one station for the whole page, blocks close together. */
+.station-page {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-md) 18vh;
+}
+
+.station-page > .page-head {
+  padding-bottom: 0;
 }
 
 ::selection {
@@ -303,7 +324,7 @@ span.link,
 
 /* ---------- home hero ---------- */
 
-/* The one decoration and the one use of the accent. The canvas strokes in
+/* The waves on the monitor, and one of two uses of the accent. The canvas strokes in
  * `currentColor`, so it follows the theme. */
 .ridge {
   position: relative;

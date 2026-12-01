@@ -24,7 +24,7 @@ export default async function AboutPage() {
 
   return (
     <PageTransition>
-      <article>
+      <article className="station station-page" data-station="board">
         <header className="page-head">
           <h1 className="page-title" data-testid="about-shell">
             {t("title")}
