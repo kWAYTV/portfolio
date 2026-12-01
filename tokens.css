@@ -1,12 +1,11 @@
 /* Pen on paper. Neutrals stay at chroma 0; the accent is the one ballpoint
- * blue and is only used by the ridgelines drawing. See design.md. */
+ * blue and is only used by the year on the horizon of the scene. See design.md. */
 :root {
   --color-paper: oklch(99% 0 0);
   --color-ink: oklch(20% 0 0);
   --color-ink-2: oklch(38% 0 0);
   --color-muted: oklch(50% 0 0);
   --color-rule: oklch(87% 0 0);
-  --color-dot: oklch(74% 0 0);
   --color-accent: oklch(47% 0.19 264);
   --color-focus: var(--color-ink);
 
@@ -46,6 +45,5 @@
   --color-ink-2: oklch(79% 0 0);
   --color-muted: oklch(66% 0 0);
   --color-rule: oklch(29% 0 0);
-  --color-dot: oklch(40% 0 0);
   --color-accent: oklch(74% 0.13 262);
 }

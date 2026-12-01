@@ -16,7 +16,7 @@ export default async function PrivacyPage() {
 
   return (
     <PageTransition>
-      <article>
+      <article className="station station-page" data-station="chip">
         <header className="page-head">
           <h1 className="page-title">{t("title")}</h1>
           <p className="lede">{t("subtitle")}</p>

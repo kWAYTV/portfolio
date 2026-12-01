@@ -40,54 +40,64 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <article>
-        <header className="page-head">
-          <Ridgelines />
-          <h1 className="page-title" data-testid="home-shell">
-            {tCommon("siteName")}
-          </h1>
-          <p className="role">
-            {t("role")}
-            <span aria-hidden="true">·</span>
-            {t("place")}
-            <span aria-hidden="true">·</span>
-            <span className="status">{t("open")}</span>
-          </p>
-          <p className="lede">
-            <strong>{t("headline")}</strong> {t("bio")}
-          </p>
-          <SocialLinks />
+        <header className="station station-hero" data-station="screen">
+          <div>
+            <Ridgelines />
+            <h1 className="page-title" data-testid="home-shell">
+              {tCommon("siteName")}
+            </h1>
+            <p className="role">
+              {t("role")}
+              <span aria-hidden="true">·</span>
+              {t("place")}
+              <span aria-hidden="true">·</span>
+              <span className="status">{t("open")}</span>
+            </p>
+            <p className="lede">
+              <strong>{t("headline")}</strong> {t("bio")}
+            </p>
+            <SocialLinks />
+          </div>
         </header>
-        <FeaturedWork />
-        <section aria-labelledby="experience" className="section">
-          <div className="section-head">
-            <h2 id="experience">{tAbout("experience")}</h2>
-            <LocaleLink className="link" href="/about">
-              {tAbout("title")}
-              <ArrowIcon />
-            </LocaleLink>
-          </div>
-          <ExperienceList />
-        </section>
-        <section aria-labelledby="stack" className="section is-wide">
-          <div className="section-head">
-            <h2 id="stack">{t("stack")}</h2>
-          </div>
-          <ul className="stack">
-            {stack.map((tool) => (
-              <li key={tool.name}>
-                <a
-                  className="link"
-                  href={tool.href}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {tool.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <Activity />
+        <div className="station" data-station="code">
+          <FeaturedWork />
+        </div>
+        <div className="station" data-station="board">
+          <section aria-labelledby="experience" className="section">
+            <div className="section-head">
+              <h2 id="experience">{tAbout("experience")}</h2>
+              <LocaleLink className="link" href="/about">
+                {tAbout("title")}
+                <ArrowIcon />
+              </LocaleLink>
+            </div>
+            <ExperienceList />
+          </section>
+        </div>
+        <div className="station" data-station="chip">
+          <section aria-labelledby="stack" className="section is-wide">
+            <div className="section-head">
+              <h2 id="stack">{t("stack")}</h2>
+            </div>
+            <ul className="stack">
+              {stack.map((tool) => (
+                <li key={tool.name}>
+                  <a
+                    className="link"
+                    href={tool.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {tool.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <div className="station" data-station="signal">
+          <Activity />
+        </div>
       </article>
     </PageTransition>
   );
