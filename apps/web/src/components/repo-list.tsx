@@ -10,9 +10,21 @@ export interface RepoItem {
   url: string;
 }
 
-export function RepoList({ repos }: { repos: RepoItem[] }) {
+/**
+ * Every row is two lines tall, with or without a description. `minRows` pads
+ * a short page with blank rows so what follows the list never moves.
+ */
+export function RepoList({
+  minRows = 0,
+  repos,
+}: {
+  minRows?: number;
+  repos: RepoItem[];
+}) {
+  const blanks = Math.max(0, minRows - repos.length);
+
   return (
-    <ul className="rows">
+    <ul className="rows repos">
       {repos.map((repo) => (
         <li key={repo.key}>
           <a
@@ -25,9 +37,7 @@ export function RepoList({ repos }: { repos: RepoItem[] }) {
               <span className="row-title">
                 <span>{repo.name}</span>
               </span>
-              {repo.description ? (
-                <span className="row-sub">{repo.description}</span>
-              ) : null}
+              <span className="row-sub">{repo.description ?? " "}</span>
             </span>
             <span className="row-meta mono">
               {repo.language ? (
@@ -39,6 +49,16 @@ export function RepoList({ repos }: { repos: RepoItem[] }) {
               </span>
             </span>
           </a>
+        </li>
+      ))}
+      {Array.from({ length: blanks }, (_, i) => (
+        <li aria-hidden="true" className="is-blank" key={`blank-${i}`}>
+          <span className="row">
+            <span className="row-body">
+              <span className="row-title">{" "}</span>
+              <span className="row-sub">{" "}</span>
+            </span>
+          </span>
         </li>
       ))}
     </ul>

@@ -18,7 +18,8 @@ and minimal: one narrow column, small type.
 - Sections are ruled off with a hairline. The label sits in a left column
   (`--label`) and moves above the content under 36rem. Activity is full width.
 - Rows (repositories, experience): title, one-line muted subtitle, mono meta on
-  the right, hairline between rows.
+  the right, hairline between rows. Repository rows are always two lines tall,
+  and a paged list is padded to a full page so the pager never moves.
 
 ## Colour
 
@@ -58,7 +59,11 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
   `document.startViewTransition`.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-- No mount animations, no sound, no grain.
+- The page margins carry a dot grid (`.paper`). A paper-coloured sheet with
+  two soft holes drifts over it on a 40s transform loop, so the dots surface
+  in slow pools. The grid is masked out of the reading column and never sits
+  behind text; on narrow screens it is not visible at all.
+- No mount animations and no sound.
 
 ## Rendering
 
