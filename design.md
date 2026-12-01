@@ -5,97 +5,109 @@ this file when the system needs to grow; do not restyle one page on its own.
 
 ## World
 
-Pen on paper, as a plotter would draw it: even hairlines, outlines and
-hatching. Nothing is filled, except a fully inked contribution cell. Compact
-and minimal: one narrow column, small type.
+A professional, clear portfolio in black and white, with one dithered
+picture. Light is black print on white paper; dark is the same picture
+inverted. The page itself is plain and quiet. It should feel fast: one compact
+column, nothing to scroll through for its own sake.
 
-## The idea: down the stack
+## Where the dither goes
 
-One wireframe scene sits fixed under every page, and scrolling travels
-through it: a descent through a computer, from the screen to the signal. The
-page is ordinary HTML scrolling over it. The scene is atmosphere, never
-content.
+Dither is the picture, not the furniture. It appears in exactly these places,
+and nowhere else:
 
-| Station  | Scene                                  | Home section                |
-| -------- | -------------------------------------- | --------------------------- |
-| `screen` | A monitor, seen from the front         | Hero, framed by the monitor |
-| `code`   | Through the glass: two walls of source | Work                        |
-| `board`  | The circuit board: traces and parts    | Experience                  |
-| `chip`   | Square layers down the bore, twisting  | Stack                       |
-| `signal` | Scope traces to a horizon              | Activity                    |
+1. **The hero.** On the home page the top band continues into a block of solid
+   ink carrying the name in paper. Its lower edge breaks into waves of ordered
+   dither that dissolve into the page (`DitherWaves`). Inner pages get a short
+   static dissolve under the band instead.
+2. **The contribution grid.** A day is a patch of dots: empty outline, quarter
+   tone, checker, three quarters, solid. Never grey fills, never GitHub green.
+3. **The stack.** Each tool is its logo printed in dots (the silhouette
+   masked with the grid at half scale), resolving to the solid logo on hover.
+   The logos come from one cached sprite, `/skills.svg`.
+4. **The footer.** A slim band of ink whose top edge is the hero's edge
+   turned upside down: the same moving waves, rising into the page
+   (`DitherWaves variant="foot"`).
+5. **The language menu.** A printed shadow (a patch of dots offset down and
+   right), and it arrives printed downward behind a band of dots.
+6. **The cookie notice.** A bar of ink along the bottom of the screen with the
+   same dissolving top edge, arriving as a dither dissolve.
+7. **Transitions.** See Motion.
 
-- A section marks itself with `data-station`. While it crosses the middle of
-  the screen, the engine maps its progress to a camera depth
-  (`modules/scene/engine.ts`). Stations tile, so the camera never stalls.
-- Inner pages are one station each: projects `code`, about `board`, privacy
-  `chip`. Arriving on a page is a cut: the camera jumps and the canvas fades in.
-- Every block in a station carries its own pool of paper (`.station > *`), so
-  reading never depends on the scene.
-- The scene fits the viewport. The monitor is stretched to sit around the
-  element marked `data-scene-frame` (the hero text); corridors are squeezed in
-  x so their walls meet the screen edge at the same distance on a phone as on
-  a desktop; the chip shrinks evenly so its layers stay square.
-- The canvas is as tall as the large viewport (`100lvh`) and stations are
-  measured against it, so a phone toolbar sliding away never moves the scene.
-  Under a finger the camera is near-locked to scroll; with a mouse it glides.
-- The world is built once from seeded line segments (`modules/scene/world.ts`)
-  and projected by hand onto a 2D canvas. No 3D library.
+There is no game in the footer. A runner, Pong and a brick breaker were each
+tried and removed.
+
+Do not add dotted rules, patterned thumbnails, dot-matrix type or textured
+margins. That was tried and read as noise.
+
+## The grid
+
+- Tone is ordered dither on a 4×4 Bayer matrix: a 3px square on a 4px pitch.
+- `apps/web/scripts/dither.mjs` generates `src/dither.css`: the tiles as SVG
+  data URIs, used as CSS masks so any colour shows through them. Re-run it
+  after changing a value; do not edit the output.
+- The wave canvases hold one pixel per dot and are masked with
+  `--dither-grid`, which cuts the gaps between dots.
 
 ## Structure
 
-- Shell: `--shell: 40rem`, one column. Header: name, about, projects, locale,
-  theme. Footer: year, source, privacy.
-- Home: the ridgelines waves, name, role line, bio, social links. Then Work,
-  Experience, Stack and Activity.
-- Sections are ruled off with a hairline. The label sits in a left column
-  (`--label`) and moves above the content under 36rem. Activity is full width.
+- Shell: `--shell: 40rem`, one column.
+- A solid ink band across the top holds the masthead: name, about, projects,
+  a globe that opens the language menu, the theme toggle. A matching band at
+  the bottom holds the footer.
+- Home: hero (name, role line, bio, social links), then Work as three cards,
+  Experience, Stack as dithered logos, and Activity.
+- Sections are separated by a hairline, with a small label row on top.
 - Rows (repositories, experience): title, one-line muted subtitle, mono meta on
-  the right, hairline between rows. Repository rows are always two lines tall,
-  and a paged list is padded to a full page so the pager never moves.
+  the right. Repository rows are always two lines tall, and a paged list is
+  padded to a full page so the pager never moves.
+- Anything standing on ink (masthead, hero, footer) remaps the ink tokens to
+  paper, so the same components work there unchanged.
 
 ## Colour
 
-Tokens live in `tokens.css`. Neutrals have chroma 0 in both themes.
+Tokens live in `tokens.css`. Chroma is 0 everywhere: black, white and greys.
 
-- `--color-paper` oklch(99% 0 0) · dark oklch(15% 0 0)
-- `--color-ink` oklch(20% 0 0) · dark oklch(93% 0 0)
-- `--color-rule` for hairlines between rows and sections. The header rule is
-  full ink.
-- `--color-accent` is ballpoint blue. It is used twice: the ridgelines waves in the hero and the
-  contribution year drawn on the horizon at the end of the scene.
-  Do not use it for links, focus rings or states.
+- `--color-paper` oklch(98.5% 0 0) · dark oklch(12% 0 0)
+- `--color-ink` oklch(16% 0 0) · dark oklch(95% 0 0)
+- `--color-band` is the ink the bands and hero are printed in;
+  `--color-on-band` is the paper that reads on it.
+- No hue anywhere.
 
 ## Typography
 
 Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
-(14px). Page titles are `--text-lg`, weight 500. No uppercase labels.
+(15px). Page titles are `--text-lg`, weight 600; the home name is `--text-xl`.
+No uppercase labels, no display or novelty faces.
 
-## Drawing rules
+The font families are declared on `<body>`, where next/font defines the
+variables they point at. Declared on `:root` they silently resolve to nothing.
 
-- Lines are `--stroke` (1px). Corners are `--radius` (2px) or square.
-- Icons are 1.5px outlines with no fills.
-- Links are muted text. On hover the pen draws a 1px underline from the left
-  and the text turns ink. The current page or option stays underlined.
-- Buttons are outlined. On hover they fill with a diagonal hatch.
-- Contribution cells are outlined squares. Level 0 is a faint outline, 1 an ink
-  outline, 2 one diagonal stroke, 3 a hatch, 4 inked in. Never grey fills and
-  never GitHub green.
+## Components
+
+- Links: muted text that turns ink on hover; the current one is underlined.
+- Buttons: outlined, inverting on hover. Chips: hairline outline, darker on
+  hover.
+- Cards: hairline outline, 6px radius, border darkens on hover.
+- Language menu: a globe button and a small panel. The panel keeps the page's
+  own palette whatever its button stands on.
 
 ## Motion
 
-- The ridgelines canvas plays on the monitor in the hero. It strokes in its CSS `color`,
-  stops while off-screen and draws one still frame under reduced motion.
-- Route changes are React `<ViewTransition>`s: the old page fades out in
-  `--dur-micro`, the new one fades in. The masthead is anchored by
-  `view-transition-name`.
-- The theme flips behind a 420ms circular wipe from the toggle via
-  `document.startViewTransition`.
+- **Between pages** the content is replaced: the old page goes at once and the
+  new one prints in four dither passes (`dissolve`). It has no direction,
+  because moving between these pages is lateral.
+- **The ink ground** is animated on its own, under the content. `ground` (the
+  hero's block) exists only on home: it collapses upward when you leave and
+  grows when you arrive. `edge` (the dithered lower edge) exists on every
+  page and rides between its two positions, attached to the ground.
+- **Language and theme** re-render the whole document, so they are
+  transitions of the root, started by hand: language dissolves, theme prints
+  down the screen behind a band of dots. The language menu opens the same way.
+- The waves paint about twelve times a second, stop off-screen, and are one
+  still frame under reduced motion. Before the first frame a CSS dissolve
+  stands in, so the hero never depends on script.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-- The scene draws only while the camera is still gliding toward where the
-  scroll position puts it, plus a small pointer parallax. At rest it costs
-  nothing. Under reduced motion it is one still frame.
-- No mount animations and no sound.
 
 ## Rendering
 
@@ -103,16 +115,13 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
   static shell.
 - The projects page ships the whole cached repo list. Search, sort and paging
   run in the browser and mirror to the URL with `history.replaceState`. Do not
-  read `searchParams` or `useSearchParams` during render there: either one
-  pushes the list out of the static shell.
-- Repo listing is one GitHub page (a second only if the first is full), cached
-  for days.
-
-- The scene engine is its own chunk, loaded a moment after hydration. The
-  layout passes it the contribution year as one total per week.
+  read `searchParams` or `useSearchParams` during render there.
+- Do not prefetch the other locale with the router. It hung the home page for
+  first-time visitors (Lighthouse reported the page as unresponsive).
+- Lighthouse is 100 in all four categories on every page. Keep it there: run
+  it against a production build before merging visual changes.
 
 ## Product constraint
 
 Personal site for Martín Vila. No invented metrics, no IDE chrome, no copied
-third-party portfolio layout. The ridgelines drawing is adapted from the free
-Ridgelines design on designs.here.
+third-party portfolio layout.

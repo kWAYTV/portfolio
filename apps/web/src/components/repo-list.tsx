@@ -10,6 +10,20 @@ export interface RepoItem {
   url: string;
 }
 
+function RepoMeta({ repo }: { repo: RepoItem }) {
+  return (
+    <span className="row-meta mono">
+      {repo.language ? (
+        <span className="row-language">{repo.language}</span>
+      ) : null}
+      <span className="row-stars">
+        <StarIcon />
+        {repo.starsLabel}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Every row is two lines tall, with or without a description. `minRows` pads
  * a short page with blank rows so what follows the list never moves.
@@ -34,20 +48,10 @@ export function RepoList({
             target="_blank"
           >
             <span className="row-body">
-              <span className="row-title">
-                <span>{repo.name}</span>
-              </span>
+              <span className="row-title">{repo.name}</span>
               <span className="row-sub">{repo.description ?? " "}</span>
             </span>
-            <span className="row-meta mono">
-              {repo.language ? (
-                <span className="row-language">{repo.language}</span>
-              ) : null}
-              <span className="row-stars">
-                <StarIcon />
-                {repo.starsLabel}
-              </span>
-            </span>
+            <RepoMeta repo={repo} />
           </a>
         </li>
       ))}
@@ -59,6 +63,28 @@ export function RepoList({
               <span className="row-sub">{" "}</span>
             </span>
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Featured work, as three plain cards. */
+export function RepoCards({ repos }: { repos: RepoItem[] }) {
+  return (
+    <ul className="cards">
+      {repos.map((repo) => (
+        <li key={repo.key}>
+          <a
+            className="card"
+            href={repo.url}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <span className="row-title">{repo.name}</span>
+            <span className="card-sub">{repo.description ?? " "}</span>
+            <RepoMeta repo={repo} />
+          </a>
         </li>
       ))}
     </ul>

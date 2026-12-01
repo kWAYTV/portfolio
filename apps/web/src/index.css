@@ -1,8 +1,10 @@
-/* Pen on paper: hairlines, outlines and hatching. Nothing is filled except a
- * fully inked contribution cell. Design system: design.md, tokens: tokens.css.
+/* Black and white, with one dithered picture. The page is plain and quiet;
+ * the dither lives in the hero, the contribution grid and the transitions.
+ * Design system: design.md. Tokens: tokens.css. Tiles: dither.css.
  */
 @import "tailwindcss";
 @import "../../../tokens.css";
+@import "./dither.css";
 
 @theme inline {
   --color-background: var(--color-paper);
@@ -25,87 +27,13 @@ html.dark {
 }
 
 body {
+  position: relative;
   min-height: 100dvh;
   font-family: var(--font-body);
   font-size: var(--text-md);
   -webkit-font-smoothing: antialiased;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--color-ink);
-}
-
-/*
- * The descent: one canvas fixed under every page (modules/scene). It strokes
- * in this colour. The page is ordinary HTML scrolling over it.
- */
-.scene {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-
-  /* The large viewport: a phone toolbar sliding away never resizes it. */
-  height: 100lvh;
-  color: var(--color-ink);
-  pointer-events: none;
-}
-
-.scene canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/*
- * A station is a stretch of page that moves the camera while it crosses the
- * middle of the screen. Stations tile, and the air between their blocks is
- * where the scene shows. Every block carries its own pool of paper, so
- * reading never depends on what the scene is doing behind it.
- */
-.station {
-  padding-block: 18vh;
-}
-
-.station > * {
-  position: relative;
-  isolation: isolate;
-}
-
-.station > *::before {
-  position: absolute;
-  inset: calc(var(--space-md) * -1) calc(var(--space-lg) * -1);
-  z-index: -1;
-  content: "";
-  background: var(--color-paper);
-  border-radius: var(--space-lg);
-  box-shadow: 0 0 var(--space-lg) var(--space-md) var(--color-paper);
-  opacity: 0.9;
-}
-
-.station > .section {
-  border-top: 0;
-}
-
-/* The opening screen: the hero sits inside the monitor, mid-viewport. */
-.station-hero {
-  display: grid;
-  align-content: center;
-  min-height: calc(100svh - 6rem);
-  padding-block: 0;
-}
-
-.station-hero > *::before {
-  opacity: 0.72;
-}
-
-/* Inner pages: one station for the whole page, blocks close together. */
-.station-page {
-  display: grid;
-  gap: var(--space-xl);
-  padding-block: var(--space-md) 18vh;
-}
-
-.station-page > .page-head {
-  padding-bottom: 0;
 }
 
 ::selection {
@@ -121,7 +49,7 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: var(--stroke) solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -136,6 +64,45 @@ input:focus-visible {
   color: var(--color-muted);
 }
 
+/* ---------- the bands ---------- */
+
+/* The page is framed in solid ink: a strip across the top that holds the
+ * masthead and one across the bottom that holds the footer. */
+.topband,
+.bottomband {
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: var(--band);
+  background: var(--color-band);
+}
+
+.topband {
+  top: 0;
+}
+
+.bottomband {
+  bottom: 0;
+}
+
+/* On inner pages the top band dissolves into dots straight away. The edge
+ * belongs to the page, not the layout, so it is replaced with the page. It
+ * is positioned against <body>, which makes it full width from inside the
+ * column. On the home page the hero takes its place. */
+.page-head:not(.hero)::before {
+  position: absolute;
+  top: var(--band);
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: var(--dither-fade);
+  content: "";
+  background: var(--color-band);
+  mask: var(--dither-fade-y) repeat-x;
+  view-transition-name: edge;
+}
+
 /* ---------- shell ---------- */
 
 .site-shell {
@@ -148,15 +115,29 @@ input:focus-visible {
   margin-inline: auto;
 }
 
-.masthead {
+.masthead,
+.colophon {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-md);
+  gap: var(--space-md);
   align-items: center;
-  padding-block: var(--space-md) var(--space-sm);
+  height: var(--band);
   font-size: var(--text-sm);
-  border-bottom: var(--stroke) solid var(--color-ink);
+  color: var(--color-on-band);
+  white-space: nowrap;
+}
+
+/* Above the page, so the language menu opens over the hero and takes its
+ * clicks. */
+.masthead {
+  position: relative;
+  z-index: 20;
   view-transition-name: masthead;
+  view-transition-class: pinned;
+}
+
+.colophon {
+  justify-content: space-between;
+  view-transition-name: colophon;
   view-transition-class: pinned;
 }
 
@@ -166,59 +147,219 @@ input:focus-visible {
 }
 
 .masthead nav,
-.masthead-controls {
+.masthead-controls,
+.colophon nav {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   align-items: center;
+}
+
+.masthead-controls {
+  gap: var(--space-sm);
 }
 
 .site-main {
   flex: 1;
-  padding-block: var(--space-lg) var(--space-xl);
+  padding-bottom: calc(6rem + var(--space-lg));
 }
 
-.colophon {
-  display: flex;
-  gap: var(--space-md);
-  align-items: center;
-  justify-content: space-between;
-  padding-block: var(--space-sm) var(--space-md);
+/* Anything standing on solid ink swaps the palette: ink reads as paper and
+ * paper as ink, so the same components work there unchanged. */
+.masthead,
+.site-footer,
+.colophon,
+.cookie-banner,
+.hero {
+  --color-paper: var(--color-band);
+  --color-ink: var(--color-on-band);
+  --color-ink-2: color-mix(in oklab, var(--color-on-band) 82%, transparent);
+  --color-muted: color-mix(in oklab, var(--color-on-band) 62%, transparent);
+  --color-rule: color-mix(in oklab, var(--color-on-band) 28%, transparent);
+  --color-focus: var(--color-on-band);
+}
+
+/* ---------- language menu ---------- */
+
+/* The menu floats over the page, so it gets a printed shadow instead of a
+ * soft one: a patch of dots, offset down and to the right. The wrapper
+ * carries the shadow and the entrance; the panel inside is opaque and sits on
+ * top of it. It arrives the way the theme changes: printed downward behind a
+ * band of dots (the solid layer is a little wider than the box, so the shadow
+ * is revealed with it). */
+.menu {
+  position: relative;
+}
+
+.menu-pop {
+  --shadow: 5px;
+
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  z-index: 20;
+  isolation: isolate;
+  mask-image: var(--dither-fade-y), linear-gradient(#000 0 0);
+  mask-repeat: repeat-x, no-repeat;
+  mask-clip: no-clip;
+  mask-size:
+    var(--dither-pitch) var(--dither-fade),
+    calc(100% + 1rem) 16rem;
+  animation: var(--dur-dissolve) steps(10) both panel-print;
+}
+
+@keyframes panel-print {
+  from {
+    mask-position:
+      0 calc(var(--dither-fade) * -1),
+      0 calc(-16rem - var(--dither-fade));
+  }
+
+  to {
+    mask-position:
+      0 16rem,
+      0 0;
+  }
+}
+
+.menu-pop::before {
+  position: absolute;
+  inset: var(--shadow) calc(var(--shadow) * -1) calc(var(--shadow) * -1)
+    var(--shadow);
+  z-index: -1;
+  content: "";
+  background: var(--color-band);
+  border-radius: var(--radius);
+  mask: var(--dither-step-2);
+}
+
+/* Inside, the palette is the page's own again, whatever the menu's button
+ * stands on. */
+.menu-panel {
+  --color-paper: var(--color-on-band);
+  --color-ink: var(--color-band);
+  --color-muted: color-mix(in oklab, var(--color-band) 62%, transparent);
+  --color-rule: color-mix(in oklab, var(--color-band) 14%, transparent);
+  --color-focus: var(--color-band);
+
+  display: grid;
+  padding: var(--space-2xs);
   font-size: var(--text-xs);
-  color: var(--color-muted);
-  border-top: var(--stroke) solid var(--color-rule);
-  view-transition-name: colophon;
-  view-transition-class: morph;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: var(--stroke) solid var(--color-band);
+  border-radius: var(--radius);
 }
 
-.colophon nav {
+.menu-item {
   display: flex;
   gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2xs) var(--space-xs);
+  color: var(--color-muted);
+  text-transform: capitalize;
+  border-radius: calc(var(--radius) - 2px);
+  transition:
+    color var(--dur-micro) ease-out,
+    background-color var(--dur-micro) ease-out;
+}
+
+.menu-item[aria-current] {
+  color: var(--color-ink);
+}
+
+/* The language in use is marked with a block of the print grid. */
+.menu-item[aria-current]::after {
+  width: 0.375rem;
+  height: 0.375rem;
+  content: "";
+  background: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.menu-item:hover {
+    color: var(--color-ink);
+    background: var(--color-rule);
+  }
+}
+
+/* ---------- cookie notice ---------- */
+
+/* A bar of ink along the bottom of the screen whose top edge dissolves into
+ * the page in dots, the same edge the footer and the hero have. It prints in
+ * as a dither dissolve. */
+.cookie-banner {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  background: var(--color-band);
+  animation: var(--dur-dissolve) steps(1) both dissolve;
+}
+
+.cookie-banner::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--dither-edge);
+  content: "";
+  background: var(--color-band);
+  mask: var(--dither-edge-y) repeat-x;
+  transform: scaleY(-1);
+}
+
+.cookie-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--shell);
+  padding: var(--space-sm) var(--space-md);
+  margin-inline: auto;
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  position: relative;
+  color: var(--color-ink);
+}
+
+/* The footer is a slim band of ink. Its top edge is the hero's edge turned
+ * upside down: the same waves of dither, rising into the page. */
+.waves.waves-foot {
+  top: auto;
+  bottom: 100%;
+  height: 6rem;
+  transform: scaleY(-1);
 }
 
 /* ---------- links and buttons ---------- */
 
-/* The underline is a 1px background the pen draws from the left. */
 .link {
   display: inline-flex;
-  gap: 0.375rem;
+  gap: var(--space-xs);
   align-items: center;
   padding: 0;
   font: inherit;
   color: var(--color-muted);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.3em;
   cursor: pointer;
-  background:
-    linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0
-    var(--stroke);
-  border: 0;
   transition:
     color var(--dur-micro) ease-out,
-    background-size var(--dur-short) var(--ease-out);
+    text-decoration-color var(--dur-micro) ease-out;
 }
 
 .link[aria-current],
 .link[aria-pressed="true"] {
   color: var(--color-ink);
-  background-size: 100% var(--stroke);
+  text-decoration-color: currentColor;
 }
 
 span.link,
@@ -234,22 +375,20 @@ span.link,
   a.link:hover,
   button.link:enabled:hover {
     color: var(--color-ink);
-    background-size: 100% var(--stroke);
   }
 }
 
 @media (pointer: coarse) {
   .link {
     padding-block: var(--space-xs);
-    background-position: 0 calc(100% - 0.375rem);
   }
 }
 
 .icon-button {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   color: var(--color-muted);
   cursor: pointer;
   transition: color var(--dur-micro) ease-out;
@@ -263,16 +402,33 @@ span.link,
   transform: rotate(180deg);
 }
 
-.button {
-  padding: 0.25rem 0.625rem;
+.button,
+.chip {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: center;
+  padding: var(--space-2xs) var(--space-sm);
   font-size: var(--text-sm);
   cursor: pointer;
-  border: var(--stroke) solid var(--color-ink);
+  border: var(--stroke) solid var(--color-rule);
   border-radius: var(--radius);
+  transition:
+    color var(--dur-micro) ease-out,
+    background-color var(--dur-micro) ease-out,
+    border-color var(--dur-micro) ease-out;
 }
 
-.button:active {
-  transform: translateY(1px);
+.button {
+  border-color: var(--color-ink);
+}
+
+.chip {
+  color: var(--color-ink-2);
+}
+
+.button:active,
+.chip:active {
+  transform: scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -281,31 +437,34 @@ span.link,
   }
 
   .button:hover {
-    background: repeating-linear-gradient(
-      135deg,
-      var(--color-rule) 0 var(--stroke),
-      transparent var(--stroke) 4px
-    );
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+
+  .chip:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
   }
 }
 
 .actions {
   display: flex;
   gap: var(--space-xs);
+  align-items: center;
 }
 
 /* ---------- page head ---------- */
 
 .page-title {
   font-size: var(--text-lg);
-  font-weight: 500;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 .lede {
   max-width: 34rem;
-  margin-top: var(--space-xs);
+  margin-top: var(--space-sm);
   color: var(--color-ink-2);
   text-wrap: pretty;
 }
@@ -316,93 +475,138 @@ span.link,
 }
 
 .page-head {
-  padding-bottom: var(--space-lg);
+  padding-block: calc(var(--dither-fade) + var(--space-lg)) var(--space-xl);
 }
 
 .socials {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-md);
-  margin-top: var(--space-sm);
-  font-size: var(--text-sm);
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
 }
 
 /* ---------- home hero ---------- */
 
-/* The waves on the monitor, and one of two uses of the accent. The canvas strokes in
- * `currentColor`, so it follows the theme. */
-.ridge {
+/* The one picture on the site. The hero is a block of solid ink carrying the
+ * name in paper, full width, continuing the top band. Its lower edge breaks
+ * into waves of dither that dissolve into the page (`.waves`, a canvas with
+ * one pixel per dot; the grid mask cuts the gaps between dots). */
+.hero {
+  --drop: 12rem;
+
   position: relative;
-  height: 9.5rem;
-  margin-bottom: var(--space-md);
-  color: var(--color-accent);
-  pointer-events: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 14%,
-    #000 86%,
-    transparent
-  );
+  padding-block: var(--space-2xl) var(--space-xl);
+  margin-bottom: calc(var(--drop) + var(--space-md));
+  color: var(--color-ink);
 }
 
-.ridge canvas {
+.hero::before,
+.waves {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  left: calc(50% - 50vw);
+  z-index: -1;
+  width: 100vw;
+}
+
+.waves-hero {
+  view-transition-name: edge;
+}
+
+.hero::before {
+  top: 0;
+  bottom: 0;
+  content: "";
+  background: var(--color-band);
+  view-transition-name: ground;
+}
+
+.waves {
+  top: 100%;
+  height: var(--drop);
+  overflow: hidden;
+  color: var(--color-band);
+  pointer-events: none;
+}
+
+.waves canvas {
+  display: block;
   height: 100%;
+  image-rendering: pixelated;
+  mask: var(--dither-grid);
+}
+
+/* Before the canvas paints, a still dissolve stands in. */
+.waves:not([data-live])::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--dither-wipe);
+  content: "";
+  background: var(--color-band);
+  mask: var(--dither-wipe-y) repeat-x;
+}
+
+.hero .page-title {
+  font-size: var(--text-xl);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.hero .lede {
+  margin-top: var(--space-lg);
+  font-size: 1.0625rem;
 }
 
 .role {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-xs);
-  margin-top: var(--space-2xs);
+  margin-top: var(--space-sm);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
 
 .status {
   display: inline-flex;
-  gap: 0.375rem;
+  gap: var(--space-xs);
   align-items: center;
   color: var(--color-ink);
 }
 
 .status::before {
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.5rem;
+  height: 0.5rem;
   content: "";
-  border: var(--stroke) solid currentColor;
-  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 36rem) {
+  .hero {
+    --drop: 9rem;
+
+    padding-top: var(--space-xl);
+  }
+
+  .hero .page-title {
+    font-size: 2.25rem;
+  }
 }
 
 /* ---------- sections ---------- */
 
 .section {
   display: grid;
-  grid-template-columns: var(--label) minmax(0, 1fr);
-  gap: var(--space-xs) var(--space-md);
-  padding-block: var(--space-md);
-  border-top: var(--stroke) solid var(--color-rule);
-}
-
-.section.is-wide {
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-lg) var(--space-xl);
+  border-top: var(--stroke) solid var(--color-rule);
 }
 
 .section-head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  align-items: flex-start;
-  font-size: var(--text-sm);
-}
-
-.section.is-wide .section-head {
-  flex-direction: row;
+  gap: var(--space-md);
   align-items: baseline;
   justify-content: space-between;
+  font-size: var(--text-sm);
 }
 
 .section-head .link {
@@ -420,18 +624,52 @@ span.link,
 }
 
 .copy + .button {
+  margin-top: var(--space-md);
+}
+
+/* ---------- cards: featured work ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  height: 100%;
+  padding: var(--space-md);
+  border: var(--stroke) solid var(--color-rule);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-micro) ease-out;
+}
+
+.card-sub {
+  display: -webkit-box;
+  flex: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.card .row-meta {
+  justify-content: space-between;
   margin-top: var(--space-sm);
 }
 
-@media (max-width: 36rem) {
-  .section {
-    grid-template-columns: minmax(0, 1fr);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--color-ink);
   }
+}
 
-  .section-head {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
+@media (max-width: 36rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -446,7 +684,7 @@ span.link,
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 var(--space-md);
   align-items: baseline;
-  padding-block: var(--space-xs);
+  padding-block: var(--space-sm);
 }
 
 .rows > li:first-child > .row {
@@ -467,22 +705,19 @@ span.link,
   font-weight: 500;
 }
 
+.repos .row-title,
+.card .row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .row-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--text-sm);
   color: var(--color-muted);
   white-space: nowrap;
-}
-
-.repos .row-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rows > li.is-blank {
-  border-color: transparent;
 }
 
 .row-meta {
@@ -499,16 +734,10 @@ span.link,
   min-width: 2.25rem;
 }
 
-.row-title span {
-  background:
-    linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0
-    var(--stroke);
-  transition: background-size var(--dur-short) var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  a.row:hover .row-title span {
-    background-size: 100% var(--stroke);
+  a.row:hover .row-title {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 
   a.row:hover .row-meta {
@@ -525,7 +754,41 @@ span.link,
 .stack {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-lg);
+  gap: var(--space-md);
+}
+
+/* A tool is its logo, printed in dots: the silhouette is masked with the
+ * print grid at half scale, so a small mark still gets enough dots to read.
+ * Pointing at one resolves it to the solid logo. */
+.stack-mark {
+  display: block;
+  color: var(--color-ink-2);
+  transition: color var(--dur-micro) ease-out;
+}
+
+.stack-mark svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  mask: var(--dither-grid) 0 0 / 8px 8px;
+}
+
+.stack-mark:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-mark:hover {
+    color: var(--color-ink);
+  }
+
+  .stack-mark:hover svg {
+    mask: none;
+  }
+}
+
+.stack-mark:focus-visible svg {
+  mask: none;
 }
 
 /* ---------- projects ---------- */
@@ -533,10 +796,10 @@ span.link,
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
+  gap: var(--space-sm) var(--space-md);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
   font-size: var(--text-sm);
 }
 
@@ -546,9 +809,11 @@ span.link,
   gap: var(--space-xs);
   align-items: center;
   max-width: 18rem;
-  padding-bottom: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
   color: var(--color-muted);
-  border-bottom: var(--stroke) solid var(--color-ink);
+  border: var(--stroke) solid var(--color-rule);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-micro) ease-out;
 }
 
 .search input {
@@ -576,15 +841,16 @@ span.link,
 
 .search:focus-within {
   color: var(--color-ink);
+  border-color: var(--color-ink);
 }
 
 .sorts {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--space-md);
 }
 
 .catalogue-count {
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-sm);
 }
 
 .pager {
@@ -592,7 +858,7 @@ span.link,
   gap: var(--space-md);
   align-items: center;
   justify-content: space-between;
-  padding-top: var(--space-sm);
+  padding-top: var(--space-md);
   margin-top: var(--space-sm);
   font-size: var(--text-sm);
   color: var(--color-muted);
@@ -607,16 +873,16 @@ span.link,
 }
 
 .graph-sheet {
-  --columns: repeat(var(--weeks), minmax(var(--cell), 1fr));
+  --columns: repeat(var(--weeks), var(--cell));
 
-  min-width: calc(var(--weeks) * (var(--cell) + var(--cell-gap)));
+  width: max-content;
 }
 
 .graph-months {
   display: grid;
   grid-template-columns: var(--columns);
   gap: var(--cell-gap);
-  margin-bottom: var(--space-2xs);
+  margin-bottom: var(--space-xs);
   overflow: clip;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -634,43 +900,45 @@ span.link,
 
 .graph-grid {
   display: grid;
-  grid-template-rows: repeat(7, auto);
+  grid-template-rows: repeat(7, var(--cell));
   grid-template-columns: var(--columns);
   grid-auto-flow: column;
   gap: var(--cell-gap);
 }
 
+/* The second place the dither shows: a day is a 4 by 4 patch of dots, and
+ * busier days print more of them. An empty outline, a quarter tone, a
+ * checker, three quarters, solid. */
 .cell {
   display: block;
-  aspect-ratio: 1;
-  border: var(--stroke) solid var(--color-rule);
-  border-radius: 1px;
+  width: var(--cell);
+  height: var(--cell);
+  background-size: calc(var(--dot) * 2) calc(var(--dot) * 2);
 }
 
 .cell.is-empty {
   visibility: hidden;
 }
 
-.cell:not([data-level="0"], .is-empty) {
-  border-color: var(--color-ink);
+.cell[data-level="0"] {
+  box-shadow: inset 0 0 0 var(--stroke) var(--color-rule);
 }
 
-/* 1: outlined in ink. 2: a single stroke. 3: hatch. 4: inked in. */
+.cell[data-level="1"] {
+  background-image: conic-gradient(var(--color-ink) 25%, transparent 0);
+}
+
 .cell[data-level="2"] {
-  background: linear-gradient(
-    135deg,
-    transparent calc(50% - 0.5px),
-    var(--color-ink) calc(50% - 0.5px) calc(50% + 0.5px),
-    transparent calc(50% + 0.5px)
+  background-image: conic-gradient(
+    var(--color-ink) 25%,
+    transparent 0 50%,
+    var(--color-ink) 0 75%,
+    transparent 0
   );
 }
 
 .cell[data-level="3"] {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-ink) 0 var(--stroke),
-    transparent var(--stroke) 3px
-  );
+  background-image: conic-gradient(transparent 25%, var(--color-ink) 0);
 }
 
 .cell[data-level="4"] {
@@ -690,19 +958,15 @@ span.link,
   gap: var(--space-2xs) var(--space-md);
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--space-xs);
+  margin-top: var(--space-sm);
   color: var(--color-muted);
 }
 
 .graph-legend {
   display: flex;
-  gap: 3px;
+  gap: var(--cell-gap);
   align-items: center;
   font-size: var(--text-xs);
-}
-
-.graph-legend .cell {
-  width: var(--cell);
 }
 
 .graph-legend span:first-child {
@@ -717,7 +981,7 @@ span.link,
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs) var(--space-lg);
-  margin-top: var(--space-sm);
+  margin-top: var(--space-md);
   font-size: var(--text-sm);
 }
 
@@ -731,41 +995,44 @@ span.link,
   color: var(--color-muted);
 }
 
-/* ---------- cookie banner ---------- */
-
-.cookie-banner {
-  position: fixed;
-  right: var(--space-md);
-  bottom: var(--space-md);
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
-  align-items: center;
-  max-width: calc(100vw - 2 * var(--space-md));
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--text-sm);
-  background: var(--color-paper);
-  border: var(--stroke) solid var(--color-ink);
-  border-radius: var(--radius);
-}
-
 /* ---------- view transitions ---------- */
 
-/* Route changes: the old page fades out, the new one fades in. The masthead
- * and colophon are anchored so only the document moves. */
+/* The third place the dither shows.
+ *
+ * Between pages the content is simply replaced: the old page goes at once
+ * and the new one is printed in four passes, each switching on more dots of
+ * the grid, with no direction (moving between pages here is lateral).
+ *
+ * The ink ground is what makes home different from the inner pages, so it is
+ * animated on its own, under the content. `ground` (the hero's block) only
+ * exists on home: it collapses upward when you leave and grows when you
+ * arrive. `edge` (the dithered lower edge) exists on every page, so it rides
+ * between its two positions, always attached to the bottom of the ground.
+ *
+ * A change of language or theme re-renders the whole document, so those are
+ * transitions of the root: language dissolves, theme prints down the screen
+ * behind a band of dots. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-group(root),
-::view-transition-group(.morph) {
-  animation-duration: var(--dur-short);
+/* Nothing moves or resizes unless it is named below. */
+::view-transition-group(*) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-old(root) {
+  display: none;
 }
 
 ::view-transition-group(.pinned) {
   z-index: 10;
-  animation: none;
 }
 
 ::view-transition-old(.pinned) {
@@ -776,40 +1043,116 @@ span.link,
   animation: none;
 }
 
+/* Page content, above the ground. */
+::view-transition-group(.page-in),
+::view-transition-group(.page-out) {
+  z-index: 2;
+}
+
 ::view-transition-old(.page-out) {
-  animation: var(--dur-micro) ease-out both page-fade reverse;
+  display: none;
 }
 
 ::view-transition-new(.page-in) {
-  animation: var(--dur-short) var(--ease-out) var(--dur-micro) both page-fade;
+  mix-blend-mode: normal;
+  animation: var(--dur-dissolve) steps(1) both dissolve;
 }
 
-@keyframes page-fade {
-  from {
-    opacity: 0;
+@keyframes dissolve {
+  0% {
+    mask-image: var(--dither-step-1);
+  }
+
+  25% {
+    mask-image: var(--dither-step-2);
+  }
+
+  50% {
+    mask-image: var(--dither-step-3);
+  }
+
+  75% {
+    mask-image: var(--dither-step-4);
+  }
+
+  100% {
+    mask-image: none;
   }
 }
 
-/* Theme flip: the new palette wipes out from the toggle as a circle. The
- * `theme-flip` class is held on <html> for the duration so the masthead and
- * colophon fold back into the root snapshot and ride the same wipe. */
-html.theme-flip .masthead,
-html.theme-flip .colophon {
+/* The ground and its edge. */
+::view-transition-group(ground),
+::view-transition-group(edge) {
+  z-index: 1;
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(ground):only-child {
+  transform-origin: top;
+  animation: var(--dur-move) var(--ease-out) both ground-collapse;
+}
+
+::view-transition-new(ground):only-child {
+  transform-origin: top;
+  animation: var(--dur-move) var(--ease-out) both ground-grow;
+}
+
+@keyframes ground-collapse {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ground-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Whole-document changes. The class is held on <html> for the duration, and
+ * every named piece folds back into the root snapshot. */
+html:is(.theme-flip, .page-flip) :is(.masthead, .colophon, .waves),
+html:is(.theme-flip, .page-flip) :is(.hero, .page-head)::before {
   view-transition-name: none;
 }
 
-html.theme-flip::view-transition-old(root),
-html.theme-flip::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: none;
-}
-
-html.theme-flip::view-transition-old(root) {
+html:is(.theme-flip, .page-flip)::view-transition-old(root) {
   z-index: 1;
+  display: block;
 }
 
-html.theme-flip::view-transition-new(root) {
+html:is(.theme-flip, .page-flip)::view-transition-new(root) {
   z-index: 2;
+}
+
+html.page-flip::view-transition-new(root) {
+  animation: var(--dur-dissolve) steps(1) both dissolve;
+}
+
+/* The theme's mask is two layers: a strip of dissolving dots (the leading
+ * edge) and the solid area behind it. */
+html.theme-flip::view-transition-new(root) {
+  mask-image: var(--dither-wipe-y), linear-gradient(#000 0 0);
+  mask-repeat: repeat-x, no-repeat;
+  mask-size:
+    var(--dither-pitch) var(--dither-wipe),
+    100% 100vh;
+  animation: 480ms steps(16) both print-down;
+}
+
+@keyframes print-down {
+  from {
+    mask-position:
+      0 calc(var(--dither-wipe) * -1),
+      0 calc(-100vh - var(--dither-wipe));
+  }
+
+  to {
+    mask-position:
+      0 100vh,
+      0 0;
+  }
 }
 
 /* ---------- reduced motion ---------- */

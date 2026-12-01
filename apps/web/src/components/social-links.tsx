@@ -32,7 +32,7 @@ function SocialLink({
 
   return (
     <a
-      className="link"
+      className="chip"
       href={href}
       onClick={handleClick}
       rel="noopener noreferrer"

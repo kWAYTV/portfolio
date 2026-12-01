@@ -4,7 +4,7 @@ const geistSans = Geist({
   display: "swap",
   subsets: ["latin"],
   variable: "--font-geist-sans",
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 const geistMono = Geist_Mono({

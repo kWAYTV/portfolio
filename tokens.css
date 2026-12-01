@@ -1,17 +1,16 @@
-/* Pen on paper. Neutrals stay at chroma 0; the accent is the one ballpoint
- * blue and is only used by the year on the horizon of the scene. See design.md. */
+/* Dither, in black and white. Light is black print on white paper; dark is
+ * the same picture inverted. Greys only where a tone is needed, never a hue.
+ * See design.md. */
 :root {
-  --color-paper: oklch(99% 0 0);
-  --color-ink: oklch(20% 0 0);
-  --color-ink-2: oklch(38% 0 0);
+  --color-paper: oklch(98.5% 0 0);
+  --color-ink: oklch(16% 0 0);
+  --color-ink-2: oklch(36% 0 0);
   --color-muted: oklch(50% 0 0);
-  --color-rule: oklch(87% 0 0);
-  --color-accent: oklch(47% 0.19 264);
+  --color-rule: oklch(88% 0 0);
+  /* The bands are printed solid in ink and carry paper-coloured text. */
+  --color-band: var(--color-ink);
+  --color-on-band: var(--color-paper);
   --color-focus: var(--color-ink);
-
-  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
@@ -19,31 +18,46 @@
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2.5rem;
+  --space-2xl: 4rem;
 
   --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.875rem;
-  --text-lg: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.75rem;
+  --text-xl: 3rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-micro: 120ms;
   --dur-short: 200ms;
+  --dur-dissolve: 240ms;
+  --dur-move: 320ms;
 
-  --radius: 2px;
+  --radius: 6px;
   --stroke: 1px;
 
-  --cell: 9px;
-  --cell-gap: 2px;
+  /* One printed dot in the contribution grid. */
+  --dot: 2px;
+
+  --cell: 8px;
+  --cell-gap: 3px;
 
   --shell: 40rem;
-  --label: 8.5rem;
+  --band: 3.5rem;
 }
 
 .dark {
-  --color-paper: oklch(15% 0 0);
-  --color-ink: oklch(93% 0 0);
-  --color-ink-2: oklch(79% 0 0);
-  --color-muted: oklch(66% 0 0);
-  --color-rule: oklch(29% 0 0);
-  --color-accent: oklch(74% 0.13 262);
+  --color-paper: oklch(12% 0 0);
+  --color-ink: oklch(95% 0 0);
+  --color-ink-2: oklch(80% 0 0);
+  --color-muted: oklch(64% 0 0);
+  --color-rule: oklch(26% 0 0);
+}
+
+/* The font families are declared on <body>, where next/font defines the
+ * variables they point at. On :root those would not exist yet, and the whole
+ * declaration would be thrown away. */
+body {
+  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
