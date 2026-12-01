@@ -59,10 +59,10 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
   `document.startViewTransition`.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-- The page margins carry a dot grid (`.paper`). A paper-coloured sheet with
-  two soft holes drifts over it on a 40s transform loop, so the dots surface
-  in slow pools. The grid is masked out of the reading column and never sits
-  behind text; on narrow screens it is not visible at all.
+- The page margins carry a hatch field (`HatchField`): a grid of short pen
+  strokes that lean with a slow field and circle the pointer. It is a canvas
+  painted at about 30fps, never drawn behind the reading column, idle on
+  screens without margins and still under reduced motion.
 - No mount animations and no sound.
 
 ## Rendering

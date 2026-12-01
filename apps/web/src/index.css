@@ -34,23 +34,16 @@ body {
 }
 
 /*
- * Dot-grid notebook paper in the page margins. A paper-coloured sheet with two soft holes drifts
- * over the dots, so they surface and fade in slow pools. Only the sheet's
- * transform animates: its mask is rasterised once and the compositor moves it.
+ * The hatch field canvas (modules/motion/hatch-field.tsx). It strokes in this
+ * colour and only draws in the margins; the mask softens the edge next to the
+ * reading column.
  */
 .paper {
   position: fixed;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
+  color: var(--color-hatch);
   pointer-events: none;
-  background-image: radial-gradient(
-    var(--color-dot) var(--stroke),
-    transparent 1.5px
-  );
-  background-size: 1.125rem 1.125rem;
-
-  /* Dots stay in the margins and fade out before the reading column. */
   mask-image: linear-gradient(
     to right,
     #000 calc(50% - var(--shell) / 2 - 7rem),
@@ -60,26 +53,9 @@ body {
   );
 }
 
-.paper::after {
-  position: absolute;
-  inset: -25%;
-  content: "";
-  background: var(--color-paper);
-  mask-image:
-    radial-gradient(circle at 32% 34%, transparent, #000 24%),
-    radial-gradient(circle at 68% 62%, transparent, #000 28%);
-  mask-composite: intersect;
-  animation: paper-drift 40s ease-in-out infinite alternate;
-}
-
-@keyframes paper-drift {
-  from {
-    transform: translate3d(-10%, -6%, 0);
-  }
-
-  to {
-    transform: translate3d(10%, 8%, 0);
-  }
+.paper canvas {
+  width: 100%;
+  height: 100%;
 }
 
 ::selection {
