@@ -57,12 +57,18 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
 }
 
 /**
- * The lower edge of the hero block: its solid colour breaking into waves of
+ * The edge of a block of ink (the hero, and mirrored, the footer): its solid
+ * colour breaking into waves of
  * ordered dither. One canvas pixel per printed dot. Paints about twelve times
  * a second, stops off-screen, and draws one still frame under reduced motion.
  * Until the first frame, CSS shows a still dissolve in its place.
  */
-export function DitherWaves() {
+export function DitherWaves({
+  variant = "hero",
+}: {
+  /** `foot` is the same edge mirrored, rising out of the footer. */
+  variant?: "foot" | "hero";
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -133,7 +139,10 @@ export function DitherWaves() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="waves">
+    <div
+      aria-hidden="true"
+      className={variant === "foot" ? "waves waves-foot" : "waves waves-hero"}
+    >
       <canvas ref={ref} />
     </div>
   );

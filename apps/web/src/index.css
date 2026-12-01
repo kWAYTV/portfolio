@@ -84,27 +84,6 @@ input:focus-visible {
 
 .bottomband {
   bottom: 0;
-  height: var(--foot);
-}
-
-/* The footer rises out of the page the way the hero sinks into it: its top
- * edge dissolves upward into dots. */
-.bottomband::before {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--dither-fade);
-  content: "";
-  background: var(--color-band);
-  mask: var(--dither-fade-y) repeat-x;
-  transform: scaleY(-1);
-}
-
-/* The 404 page has no game, so its footer is only the strip. */
-.site-shell:not(:has(.footgame)) ~ .bottomband,
-.bottomband:has(~ .site-shell:not(:has(.footgame))) {
-  height: var(--band);
 }
 
 /* On inner pages the top band dissolves into dots straight away. The edge
@@ -181,14 +160,17 @@ input:focus-visible {
 
 .site-main {
   flex: 1;
-  padding-bottom: calc(var(--dither-fade) + var(--space-xl));
+  padding-bottom: calc(6rem + var(--space-lg));
 }
 
-/* Anything standing on solid ink reads in paper. */
+/* Anything standing on solid ink swaps the palette: ink reads as paper and
+ * paper as ink, so the same components work there unchanged. */
 .masthead,
 .site-footer,
 .colophon,
+.cookie-banner,
 .hero {
+  --color-paper: var(--color-band);
   --color-ink: var(--color-on-band);
   --color-ink-2: color-mix(in oklab, var(--color-on-band) 82%, transparent);
   --color-muted: color-mix(in oklab, var(--color-on-band) 62%, transparent);
@@ -196,20 +178,25 @@ input:focus-visible {
   --color-focus: var(--color-on-band);
 }
 
-/* ---------- floating panels ---------- */
+/* ---------- language menu ---------- */
 
-/* The language menu and the cookie notice float over the page, so they get a
- * printed shadow instead of a soft one: a patch of dots, offset down and to
- * the right. The wrapper carries the shadow and the entrance; the panel
- * inside is opaque and sits on top of it. Both keep the page's own palette,
- * whatever they are opened from. */
-/* They arrive the way the theme changes: printed downward behind a band of
- * dots. The solid layer is a little wider than the box so the shadow is
- * revealed with it. */
-.menu-pop,
-.cookie-banner {
-  --shadow: 6px;
+/* The menu floats over the page, so it gets a printed shadow instead of a
+ * soft one: a patch of dots, offset down and to the right. The wrapper
+ * carries the shadow and the entrance; the panel inside is opaque and sits on
+ * top of it. It arrives the way the theme changes: printed downward behind a
+ * band of dots (the solid layer is a little wider than the box, so the shadow
+ * is revealed with it). */
+.menu {
+  position: relative;
+}
 
+.menu-pop {
+  --shadow: 5px;
+
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  z-index: 20;
   isolation: isolate;
   mask-image: var(--dither-fade-y), linear-gradient(#000 0 0);
   mask-repeat: repeat-x, no-repeat;
@@ -218,30 +205,6 @@ input:focus-visible {
     var(--dither-pitch) var(--dither-fade),
     calc(100% + 1rem) 16rem;
   animation: var(--dur-dissolve) steps(10) both panel-print;
-}
-
-.menu-pop::before,
-.cookie-banner::before {
-  position: absolute;
-  inset: var(--shadow) calc(var(--shadow) * -1) calc(var(--shadow) * -1)
-    var(--shadow);
-  z-index: -1;
-  content: "";
-  background: var(--color-band);
-  mask: var(--dither-step-2);
-}
-
-.menu-panel,
-.cookie-body {
-  --color-ink: var(--color-band);
-  --color-ink-2: color-mix(in oklab, var(--color-band) 82%, transparent);
-  --color-muted: color-mix(in oklab, var(--color-band) 62%, transparent);
-  --color-rule: color-mix(in oklab, var(--color-band) 16%, transparent);
-  --color-focus: var(--color-band);
-
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border: var(--stroke) solid var(--color-band);
 }
 
 @keyframes panel-print {
@@ -258,21 +221,33 @@ input:focus-visible {
   }
 }
 
-.menu {
-  position: relative;
-}
-
-.menu-pop {
+.menu-pop::before {
   position: absolute;
-  top: calc(100% + var(--space-xs));
-  right: 0;
-  z-index: 20;
+  inset: var(--shadow) calc(var(--shadow) * -1) calc(var(--shadow) * -1)
+    var(--shadow);
+  z-index: -1;
+  content: "";
+  background: var(--color-band);
+  border-radius: var(--radius);
+  mask: var(--dither-step-2);
 }
 
+/* Inside, the palette is the page's own again, whatever the menu's button
+ * stands on. */
 .menu-panel {
+  --color-paper: var(--color-on-band);
+  --color-ink: var(--color-band);
+  --color-muted: color-mix(in oklab, var(--color-band) 62%, transparent);
+  --color-rule: color-mix(in oklab, var(--color-band) 14%, transparent);
+  --color-focus: var(--color-band);
+
   display: grid;
   padding: var(--space-2xs);
   font-size: var(--text-xs);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: var(--stroke) solid var(--color-band);
+  border-radius: var(--radius);
 }
 
 .menu-item {
@@ -283,6 +258,7 @@ input:focus-visible {
   padding: var(--space-2xs) var(--space-xs);
   color: var(--color-muted);
   text-transform: capitalize;
+  border-radius: calc(var(--radius) - 2px);
   transition:
     color var(--dur-micro) ease-out,
     background-color var(--dur-micro) ease-out;
@@ -307,13 +283,33 @@ input:focus-visible {
   }
 }
 
+/* ---------- cookie notice ---------- */
+
+/* A bar of ink along the bottom of the screen whose top edge dissolves into
+ * the page in dots, the same edge the footer and the hero have. It prints in
+ * as a dither dissolve. */
 .cookie-banner {
   position: fixed;
-  right: var(--space-md);
-  bottom: var(--space-md);
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 30;
-  max-width: calc(100vw - 2 * var(--space-md) - var(--shadow));
   font-size: var(--text-sm);
+  color: var(--color-ink);
+  background: var(--color-band);
+  animation: var(--dur-dissolve) steps(1) both dissolve;
+}
+
+.cookie-banner::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--dither-edge);
+  content: "";
+  background: var(--color-band);
+  mask: var(--dither-edge-y) repeat-x;
+  transform: scaleY(-1);
 }
 
 .cookie-body {
@@ -321,84 +317,26 @@ input:focus-visible {
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-md);
   align-items: center;
-  padding: var(--space-xs) var(--space-sm);
+  justify-content: space-between;
+  max-width: var(--shell);
+  padding: var(--space-sm) var(--space-md);
+  margin-inline: auto;
 }
 
 /* ---------- footer ---------- */
 
 .site-footer {
-  color: var(--color-ink);
-}
-
-/* The brick breaker. A strip of the ink ground; the canvas holds one pixel
- * per dot and the grid mask cuts the gaps, like the waves. `pan-y` leaves
- * vertical swipes to the page, so a thumb sliding sideways steers the paddle
- * and one moving up or down still scrolls. */
-.footgame {
   position: relative;
-  display: block;
-  width: 100%;
-  height: calc(var(--foot) - var(--band));
-  color: var(--color-ink);
-  touch-action: pan-y;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.footgame canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  mask: var(--dither-grid);
-}
-
-.footgame-hint,
-.footgame-score {
-  position: absolute;
-  font-size: var(--text-xs);
-  pointer-events: none;
-}
-
-/* Between the wall and the paddle. */
-.footgame-hint {
-  top: 62%;
-  left: 50%;
-  color: var(--color-muted);
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-}
-
-/* Above the wall: score on the left, lives on the right. */
-.footgame-score {
-  top: var(--space-2xs);
-  right: 0;
-  left: 0;
-  display: flex;
-  gap: var(--space-md);
-  align-items: center;
   color: var(--color-ink);
 }
 
-.footgame-best {
-  color: var(--color-muted);
-}
-
-.footgame-lives {
-  display: flex;
-  gap: var(--space-2xs);
-  margin-left: auto;
-}
-
-.footgame-lives i {
-  width: 0.375rem;
-  height: 0.375rem;
-  background: currentColor;
-}
-
-.footgame-lives [data-spent] {
-  opacity: 0.25;
+/* The footer is a slim band of ink. Its top edge is the hero's edge turned
+ * upside down: the same waves of dither, rising into the page. */
+.waves.waves-foot {
+  top: auto;
+  bottom: 100%;
+  height: 6rem;
+  transform: scaleY(-1);
 }
 
 /* ---------- links and buttons ---------- */
@@ -570,6 +508,10 @@ span.link,
   width: 100vw;
 }
 
+.waves-hero {
+  view-transition-name: edge;
+}
+
 .hero::before {
   top: 0;
   bottom: 0;
@@ -584,7 +526,6 @@ span.link,
   overflow: hidden;
   color: var(--color-band);
   pointer-events: none;
-  view-transition-name: edge;
 }
 
 .waves canvas {

@@ -16,13 +16,7 @@
   "footer": {
     "links": "Pie de página",
     "privacy": "privacidad",
-    "source": "código",
-    "game": "Rompeladrillos",
-    "play": "Toca o pulsa Espacio para lanzar",
-    "paused": "En pausa. Toca o pulsa Espacio",
-    "over": "Fin. Toca o pulsa Espacio",
-    "best": "Récord",
-    "lives": "{count, plural, one {# vida} other {# vidas}}"
+    "source": "código"
   },
   "hero": {
     "role": "Desarrollador de software",

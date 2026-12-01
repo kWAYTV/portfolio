@@ -24,13 +24,17 @@ and nowhere else:
 3. **The stack.** Each tool is its logo printed in dots (the silhouette
    masked with the grid at half scale), resolving to the solid logo on hover.
    The logos come from one cached sprite, `/skills.svg`.
-4. **The footer edge.** The bottom band dissolves upward into the page, the
-   mirror of the hero.
-5. **Floating panels.** The language menu and the cookie notice have a
-   printed shadow (a patch of dots offset down and right) and arrive printed
-   downward behind a band of dots.
-6. **Transitions.** See Motion.
-7. **The footer game.** See below.
+4. **The footer.** A slim band of ink whose top edge is the hero's edge
+   turned upside down: the same moving waves, rising into the page
+   (`DitherWaves variant="foot"`).
+5. **The language menu.** A printed shadow (a patch of dots offset down and
+   right), and it arrives printed downward behind a band of dots.
+6. **The cookie notice.** A bar of ink along the bottom of the screen with the
+   same dissolving top edge, arriving as a dither dissolve.
+7. **Transitions.** See Motion.
+
+There is no game in the footer. A runner, Pong and a brick breaker were each
+tried and removed.
 
 Do not add dotted rules, patterned thumbnails, dot-matrix type or textured
 margins. That was tried and read as noise.
@@ -41,7 +45,7 @@ margins. That was tried and read as noise.
 - `apps/web/scripts/dither.mjs` generates `src/dither.css`: the tiles as SVG
   data URIs, used as CSS masks so any colour shows through them. Re-run it
   after changing a value; do not edit the output.
-- Canvases (waves, game) hold one pixel per dot and are masked with
+- The wave canvases hold one pixel per dot and are masked with
   `--dither-grid`, which cuts the gaps between dots.
 
 ## Structure
@@ -104,19 +108,6 @@ variables they point at. Declared on `:root` they silently resolve to nothing.
   stands in, so the hero never depends on script.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-
-## The footer game
-
-A brick breaker in the footer, drawn in the same dots
-(`modules/game/bricks.ts`). It is its own chunk, fetched when the footer nears
-the screen. The paddle slides along the bottom of the strip and follows the
-pointer or a thumb; a tap or Space launches the ball. Three lives. Keys only
-count while it has focus, so Space and the arrows still scroll the page.
-
-The control is horizontal on purpose: a thumb sliding sideways steers, and a
-vertical swipe still scrolls the page (`touch-action: pan-y`). An endless
-runner and a vertical-paddle Pong were tried first; both were unplayable on a
-phone in a strip this small.
 
 ## Rendering
 

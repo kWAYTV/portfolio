@@ -16,13 +16,7 @@
   "footer": {
     "links": "Footer",
     "privacy": "privacy",
-    "source": "source",
-    "game": "Brick breaker",
-    "play": "Tap or press Space to launch",
-    "paused": "Paused. Tap or press Space",
-    "over": "Game over. Tap or press Space",
-    "best": "Best",
-    "lives": "{count, plural, one {# life} other {# lives}}"
+    "source": "source"
   },
   "hero": {
     "role": "Software developer",

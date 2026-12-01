@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { FooterGame } from "@/components/footer-game";
+import { DitherWaves } from "@/modules/home/components/dither-waves";
 import { LocaleLink } from "@/modules/i18n/navigation";
 
 // biome-ignore lint/suspicious/useAwait: async required for "use cache"
@@ -17,15 +17,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="site-footer">
-      <FooterGame
-        labels={{
-          best: t("best"),
-          game: t("game"),
-          over: t("over"),
-          paused: t("paused"),
-          play: t("play"),
-        }}
-      />
+      <DitherWaves variant="foot" />
       <div className="colophon">
         <span className="meta">
           © {year} {tCommon("siteName")}
