@@ -48,6 +48,7 @@ export default async function GlobalNotFound() {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme bootstrap, no user input
           dangerouslySetInnerHTML={{ __html: themeBootScript }}
         />
+        <div aria-hidden="true" className="topband" />
         <div className="site-shell">
           <header className="masthead">
             <a className="wordmark" href={localePath(locale, "/")}>

@@ -5,7 +5,7 @@ import { ExperienceList } from "@/components/experience-list";
 import { ArrowIcon } from "@/components/icons";
 import { RepoList } from "@/components/repo-list";
 import { SocialLinks } from "@/components/social-links";
-import { Ridgelines } from "@/modules/home/components/ridgelines";
+import { DitherWaves } from "@/modules/home/components/dither-waves";
 import { stack } from "@/modules/home/consts/stack";
 import { LocaleLink } from "@/modules/i18n/navigation";
 import { PageTransition } from "@/modules/motion/page-transition";
@@ -40,64 +40,54 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <article>
-        <header className="station station-hero" data-station="screen">
-          <div data-scene-frame>
-            <Ridgelines />
-            <h1 className="page-title" data-testid="home-shell">
-              {tCommon("siteName")}
-            </h1>
-            <p className="role">
-              {t("role")}
-              <span aria-hidden="true">·</span>
-              {t("place")}
-              <span aria-hidden="true">·</span>
-              <span className="status">{t("open")}</span>
-            </p>
-            <p className="lede">
-              <strong>{t("headline")}</strong> {t("bio")}
-            </p>
-            <SocialLinks />
-          </div>
+        <header className="page-head hero">
+          <DitherWaves />
+          <h1 className="page-title" data-testid="home-shell">
+            {tCommon("siteName")}
+          </h1>
+          <p className="role">
+            {t("role")}
+            <span aria-hidden="true">·</span>
+            {t("place")}
+            <span aria-hidden="true">·</span>
+            <span className="status">{t("open")}</span>
+          </p>
+          <p className="lede">
+            <strong>{t("headline")}</strong> {t("bio")}
+          </p>
+          <SocialLinks />
         </header>
-        <div className="station" data-station="code">
-          <FeaturedWork />
-        </div>
-        <div className="station" data-station="board">
-          <section aria-labelledby="experience" className="section">
-            <div className="section-head">
-              <h2 id="experience">{tAbout("experience")}</h2>
-              <LocaleLink className="link" href="/about">
-                {tAbout("title")}
-                <ArrowIcon />
-              </LocaleLink>
-            </div>
-            <ExperienceList />
-          </section>
-        </div>
-        <div className="station" data-station="chip">
-          <section aria-labelledby="stack" className="section is-wide">
-            <div className="section-head">
-              <h2 id="stack">{t("stack")}</h2>
-            </div>
-            <ul className="stack">
-              {stack.map((tool) => (
-                <li key={tool.name}>
-                  <a
-                    className="link"
-                    href={tool.href}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {tool.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <div className="station" data-station="signal">
-          <Activity />
-        </div>
+        <FeaturedWork />
+        <section aria-labelledby="experience" className="section">
+          <div className="section-head">
+            <h2 id="experience">{tAbout("experience")}</h2>
+            <LocaleLink className="link" href="/about">
+              {tAbout("title")}
+              <ArrowIcon />
+            </LocaleLink>
+          </div>
+          <ExperienceList />
+        </section>
+        <section aria-labelledby="stack" className="section is-wide">
+          <div className="section-head">
+            <h2 id="stack">{t("stack")}</h2>
+          </div>
+          <ul className="stack">
+            {stack.map((tool) => (
+              <li key={tool.name}>
+                <a
+                  className="link"
+                  href={tool.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {tool.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Activity />
       </article>
     </PageTransition>
   );
