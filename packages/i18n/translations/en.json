@@ -36,7 +36,9 @@
     "currentStreak": "current streak",
     "days": "{count, plural, one {# day} other {# days}}",
     "less": "Less",
-    "more": "More"
+    "more": "More",
+    "ridge": "My last year on GitHub, one line per week",
+    "week": "{count, plural, =0 {No contributions} one {# contribution} other {# contributions}} in the week of {date}"
   },
   "about": {
     "title": "About",

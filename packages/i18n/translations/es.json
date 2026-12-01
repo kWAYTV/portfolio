@@ -36,7 +36,9 @@
     "currentStreak": "racha actual",
     "days": "{count, plural, one {# día} other {# días}}",
     "less": "Menos",
-    "more": "Más"
+    "more": "Más",
+    "ridge": "Mi último año en GitHub, una línea por semana",
+    "week": "{count, plural, =0 {Sin contribuciones} one {# contribución} other {# contribuciones}} en la semana del {date}"
   },
   "about": {
     "title": "Sobre mí",

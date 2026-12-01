@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { hasLocale } from "next-intl";
 import { routing } from "@/modules/i18n/routing";
-import { HatchField } from "@/modules/motion/hatch-field";
 import { fontVariables } from "@/modules/theming/fonts";
 import { themeBootScript } from "@/modules/theming/theme-boot";
 import "../index.css";
@@ -49,7 +48,6 @@ export default async function GlobalNotFound() {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme bootstrap, no user input
           dangerouslySetInnerHTML={{ __html: themeBootScript }}
         />
-        <HatchField />
         <div className="site-shell">
           <header className="masthead">
             <a className="wordmark" href={localePath(locale, "/")}>

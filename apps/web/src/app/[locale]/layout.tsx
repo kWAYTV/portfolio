@@ -11,7 +11,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { UmamiScript } from "@/modules/analytics/components/umami-script";
 import { getStaticParams } from "@/modules/i18n/static";
-import { HatchField } from "@/modules/motion/hatch-field";
 import { fontVariables } from "@/modules/theming/fonts";
 import { ThemeScript } from "@/modules/theming/theme-script";
 
@@ -38,7 +37,6 @@ export default async function LocaleLayout({ children }: PropsWithChildren) {
           scriptUrl={env.NEXT_PUBLIC_UMAMI_URL}
           websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
         />
-        <HatchField />
         <Providers>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <div className="site-shell">

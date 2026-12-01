@@ -13,7 +13,7 @@ and minimal: one narrow column, small type.
 
 - Shell: `--shell: 40rem`, one column. Header: name, about, projects, locale,
   theme. Footer: year, source, privacy.
-- Home: ridgelines banner, name, role line, bio, social links. Then Work,
+- Home: contribution ridge plot, name, role line, bio, social links. Then Work,
   Experience, Stack and Activity.
 - Sections are ruled off with a hairline. The label sits in a left column
   (`--label`) and moves above the content under 36rem. Activity is full width.
@@ -29,8 +29,9 @@ Tokens live in `tokens.css`. Neutrals have chroma 0 in both themes.
 - `--color-ink` oklch(20% 0 0) · dark oklch(93% 0 0)
 - `--color-rule` for hairlines between rows and sections. The header rule is
   full ink.
-- `--color-accent` is ballpoint blue. It is used once: the ridgelines drawing.
+- `--color-accent` is ballpoint blue. It is used once: the hero ridge plot.
   Do not use it for links, focus rings or states.
+- Spacing sits on a 4px grid.
 
 ## Typography
 
@@ -50,8 +51,11 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
 
 ## Motion
 
-- The ridgelines canvas is the one decoration. It strokes in its CSS `color`,
-  stops while off-screen and draws one still frame under reduced motion.
+- The one rich element is the home hero: a ridgeline plot of the real GitHub
+  contribution year, one line per week, oldest at the back. It is static SVG
+  rendered on the server, full width, in the accent. On load the pen draws
+  each line once; after that it is still. Hovering a line names its week.
+- Nothing else decorates the page. No background texture, no second drawing.
 - Route changes are React `<ViewTransition>`s: the old page fades out in
   `--dur-micro`, the new one fades in. The masthead is anchored by
   `view-transition-name`.
@@ -59,10 +63,6 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
   `document.startViewTransition`.
 - Hover motion is gated to `(hover: hover) and (pointer: fine)`. Reduced motion
   zeroes every duration.
-- The page margins carry a hatch field (`HatchField`): a grid of short pen
-  strokes that lean with a slow field and circle the pointer. It is a canvas
-  painted at about 30fps, never drawn behind the reading column, idle on
-  screens without margins and still under reduced motion.
 - No mount animations and no sound.
 
 ## Rendering
@@ -79,5 +79,4 @@ Geist Sans for text, Geist Mono for dates and counts. Body is `--text-md`
 ## Product constraint
 
 Personal site for Martín Vila. No invented metrics, no IDE chrome, no copied
-third-party portfolio layout. The ridgelines drawing is adapted from the free
-Ridgelines design on designs.here.
+third-party portfolio layout. The hero drawing must stay real data.

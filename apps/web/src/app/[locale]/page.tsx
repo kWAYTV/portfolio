@@ -5,7 +5,7 @@ import { ExperienceList } from "@/components/experience-list";
 import { ArrowIcon } from "@/components/icons";
 import { RepoList } from "@/components/repo-list";
 import { SocialLinks } from "@/components/social-links";
-import { Ridgelines } from "@/modules/home/components/ridgelines";
+import { ContributionRidge } from "@/modules/home/components/contribution-ridge";
 import { stack } from "@/modules/home/consts/stack";
 import { LocaleLink } from "@/modules/i18n/navigation";
 import { PageTransition } from "@/modules/motion/page-transition";
@@ -36,12 +36,14 @@ export default async function HomePage() {
   const t = await getTranslations("hero");
   const tCommon = await getTranslations("common");
   const tAbout = await getTranslations("about");
+  const calendar = await getGitHubContributionCalendar();
+  const days = calendar?.days ?? [];
 
   return (
     <PageTransition>
       <article>
         <header className="page-head">
-          <Ridgelines />
+          {days.length > 0 ? <ContributionRidge days={days} /> : null}
           <h1 className="page-title" data-testid="home-shell">
             {tCommon("siteName")}
           </h1>
