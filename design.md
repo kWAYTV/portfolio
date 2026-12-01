@@ -31,6 +31,13 @@ content.
   `chip`. Arriving on a page is a cut: the camera jumps and the canvas fades in.
 - Every block in a station carries its own pool of paper (`.station > *`), so
   reading never depends on the scene.
+- The scene fits the viewport. The monitor is stretched to sit around the
+  element marked `data-scene-frame` (the hero text); corridors are squeezed in
+  x so their walls meet the screen edge at the same distance on a phone as on
+  a desktop; the chip shrinks evenly so its layers stay square.
+- The canvas is as tall as the large viewport (`100lvh`) and stations are
+  measured against it, so a phone toolbar sliding away never moves the scene.
+  Under a finger the camera is near-locked to scroll; with a mouse it glides.
 - The world is built once from seeded line segments (`modules/scene/world.ts`)
   and projected by hand onto a 2D canvas. No 3D library.
 
