@@ -12,7 +12,7 @@ export const skillSites = {
   Git: "https://git-scm.com/",
   Go: "https://go.dev/",
   "Godot Engine": "https://godotengine.org/",
-  GreenSock: "https://gsap.com/",
+  GSAP: "https://gsap.com/",
   JavaScript: "https://tc39.es/",
   Lua: "https://www.lua.org/",
   "Next.js": "https://nextjs.org/",
