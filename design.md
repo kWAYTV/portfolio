@@ -24,8 +24,13 @@ and nowhere else:
 3. **The stack.** Each tool is its logo printed in dots (the silhouette
    masked with the grid at half scale), resolving to the solid logo on hover.
    The logos come from one cached sprite, `/skills.svg`.
-4. **Transitions and the menu.** See Motion.
-5. **The footer game.** See below.
+4. **The footer edge.** The bottom band dissolves upward into the page, the
+   mirror of the hero.
+5. **Floating panels.** The language menu and the cookie notice have a
+   printed shadow (a patch of dots offset down and right) and arrive printed
+   downward behind a band of dots.
+6. **Transitions.** See Motion.
+7. **The footer game.** See below.
 
 Do not add dotted rules, patterned thumbnails, dot-matrix type or textured
 margins. That was tried and read as noise.
@@ -102,16 +107,16 @@ variables they point at. Declared on `:root` they silently resolve to nothing.
 
 ## The footer game
 
-Pong in the footer, drawn in the same dots (`modules/game/pong.ts`). It is its
-own chunk, fetched when the footer nears the screen. You are the left paddle:
-it follows the pointer or a finger, or the arrow keys. A press or Space
-serves. First to seven. Keys only count while it has focus, so Space and the
-arrows still scroll the page.
+A brick breaker in the footer, drawn in the same dots
+(`modules/game/bricks.ts`). It is its own chunk, fetched when the footer nears
+the screen. The paddle slides along the bottom of the strip and follows the
+pointer or a thumb; a tap or Space launches the ball. Three lives. Keys only
+count while it has focus, so Space and the arrows still scroll the page.
 
-It is tuned to be easy: the paddle goes exactly where you point, the ball
-starts slow and gains a little per hit, and the machine is slower than a
-well-angled shot. It pauses when it leaves the screen. An endless runner was
-tried first and was too hard to play in a strip this small.
+The control is horizontal on purpose: a thumb sliding sideways steers, and a
+vertical swipe still scrolls the page (`touch-action: pan-y`). An endless
+runner and a vertical-paddle Pong were tried first; both were unplayable on a
+phone in a strip this small.
 
 ## Rendering
 

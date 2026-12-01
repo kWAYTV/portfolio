@@ -2,39 +2,39 @@
 
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PongGame } from "@/modules/game/pong";
+import type { BricksGame } from "@/modules/game/bricks";
 
-type Phase = "idle" | "lost" | "paused" | "playing" | "won";
+type Phase = "idle" | "over" | "paused" | "playing";
 
-const SERVE_KEYS = new Set([" ", "Enter"]);
-const UP_KEYS = new Set(["ArrowUp", "w", "W"]);
-const DOWN_KEYS = new Set(["ArrowDown", "s", "S"]);
+const LAUNCH_KEYS = new Set([" ", "Enter", "ArrowUp"]);
+const LEFT_KEYS = new Set(["ArrowLeft", "a", "A"]);
+const RIGHT_KEYS = new Set(["ArrowRight", "d", "D"]);
+const LIVES = [0, 1, 2];
 
 /**
- * Pong in the footer. The game is its own chunk, fetched when the footer
- * comes near the screen, so pages that are never scrolled to the bottom never
- * load it. Your paddle follows the pointer or a finger; a press or Space
- * serves. Keys only count while the game has focus, so the arrows and Space
- * still scroll the page everywhere else.
+ * The brick breaker in the footer. The game is its own chunk, fetched when
+ * the footer comes near the screen, so pages that are never scrolled to the
+ * bottom never load it. The paddle follows the pointer or a thumb sliding
+ * along the strip; a tap or Space launches the ball. Keys only count while
+ * the game has focus, so Space and the arrows still scroll the page.
  */
 export function FooterGame({
   labels,
 }: {
   labels: {
-    cpu: string;
+    best: string;
     game: string;
-    lost: string;
+    over: string;
     paused: string;
     play: string;
-    won: string;
-    you: string;
   };
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const game = useRef<PongGame | null>(null);
+  const game = useRef<BricksGame | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [score, setScore] = useState({ cpu: 0, you: 0 });
+  const [stats, setStats] = useState({ lives: 3, score: 0 });
+  const [best, setBest] = useState(0);
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -50,13 +50,14 @@ export function FooterGame({
           return;
         }
         near.disconnect();
-        const { startPong } = await import("@/modules/game/pong");
+        const { startBricks } = await import("@/modules/game/bricks");
         if (cancelled) {
           return;
         }
-        game.current = startPong(canvas, {
+        game.current = startBricks(canvas, {
+          onOver: setBest,
           onPhase: setPhase,
-          onScore: (you, cpu) => setScore({ cpu, you }),
+          onStats: (score, lives) => setStats({ lives, score }),
         });
       },
       { rootMargin: "400px" }
@@ -73,12 +74,10 @@ export function FooterGame({
 
   const steer = useCallback((event: PointerEvent<HTMLButtonElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    game.current?.steer((event.clientY - box.top) / box.height);
+    game.current?.steer((event.clientX - box.left) / box.width);
   }, []);
   const handlePointerDown = useCallback(
     (event: PointerEvent<HTMLButtonElement>) => {
-      // Keep following a finger that drifts off the strip mid-rally.
-      event.currentTarget.setPointerCapture(event.pointerId);
       steer(event);
       game.current?.press();
     },
@@ -87,15 +86,15 @@ export function FooterGame({
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (SERVE_KEYS.has(event.key)) {
+      if (LAUNCH_KEYS.has(event.key)) {
         event.preventDefault();
         if (!event.repeat) {
           game.current?.press();
         }
-      } else if (UP_KEYS.has(event.key)) {
+      } else if (LEFT_KEYS.has(event.key)) {
         event.preventDefault();
         game.current?.move(-1);
-      } else if (DOWN_KEYS.has(event.key)) {
+      } else if (RIGHT_KEYS.has(event.key)) {
         event.preventDefault();
         game.current?.move(1);
       }
@@ -103,7 +102,7 @@ export function FooterGame({
     []
   );
   const handleKeyUp = useCallback((event: KeyboardEvent<HTMLButtonElement>) => {
-    if (UP_KEYS.has(event.key) || DOWN_KEYS.has(event.key)) {
+    if (LEFT_KEYS.has(event.key) || RIGHT_KEYS.has(event.key)) {
       game.current?.move(0);
     }
   }, []);
@@ -111,10 +110,9 @@ export function FooterGame({
 
   const hints: Record<Phase, string> = {
     idle: labels.play,
-    lost: labels.lost,
+    over: labels.over,
     paused: labels.paused,
     playing: "",
-    won: labels.won,
   };
 
   return (
@@ -133,11 +131,16 @@ export function FooterGame({
       <span className="footgame-hint">{hints[phase]}</span>
       {phase === "idle" ? null : (
         <span className="footgame-score mono">
-          <span>
-            {labels.you} {score.you}
-          </span>
-          <span>
-            {score.cpu} {labels.cpu}
+          <span>{stats.score}</span>
+          {phase === "over" && best > 0 ? (
+            <span className="footgame-best">
+              {labels.best} {best}
+            </span>
+          ) : null}
+          <span aria-hidden="true" className="footgame-lives">
+            {LIVES.map((life) => (
+              <i data-spent={life >= stats.lives || undefined} key={life} />
+            ))}
           </span>
         </span>
       )}
