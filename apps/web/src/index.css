@@ -31,7 +31,55 @@ body {
   -webkit-font-smoothing: antialiased;
   line-height: 1.55;
   color: var(--color-ink);
+}
+
+/*
+ * Dot-grid notebook paper in the page margins. A paper-coloured sheet with two soft holes drifts
+ * over the dots, so they surface and fade in slow pools. Only the sheet's
+ * transform animates: its mask is rasterised once and the compositor moves it.
+ */
+.paper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: radial-gradient(
+    var(--color-dot) var(--stroke),
+    transparent 1.5px
+  );
+  background-size: 1.125rem 1.125rem;
+
+  /* Dots stay in the margins and fade out before the reading column. */
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(50% - var(--shell) / 2 - 7rem),
+    transparent calc(50% - var(--shell) / 2 - 1rem),
+    transparent calc(50% + var(--shell) / 2 + 1rem),
+    #000 calc(50% + var(--shell) / 2 + 7rem)
+  );
+}
+
+.paper::after {
+  position: absolute;
+  inset: -25%;
+  content: "";
   background: var(--color-paper);
+  mask-image:
+    radial-gradient(circle at 32% 34%, transparent, #000 24%),
+    radial-gradient(circle at 68% 62%, transparent, #000 28%);
+  mask-composite: intersect;
+  animation: paper-drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes paper-drift {
+  from {
+    transform: translate3d(-10%, -6%, 0);
+  }
+
+  to {
+    transform: translate3d(10%, 8%, 0);
+  }
 }
 
 ::selection {
@@ -399,6 +447,16 @@ span.link,
   font-size: var(--text-sm);
   color: var(--color-muted);
   white-space: nowrap;
+}
+
+.repos .row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rows > li.is-blank {
+  border-color: transparent;
 }
 
 .row-meta {

@@ -6,7 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { SearchIcon } from "@/components/icons";
 import { RepoList } from "@/components/repo-list";
 import type { ProjectItem, ProjectSort } from "@/modules/projects/lib/query";
-import { parseProjectSort, queryProjects } from "@/modules/projects/lib/query";
+import {
+  PROJECTS_PER_PAGE,
+  parseProjectSort,
+  queryProjects,
+} from "@/modules/projects/lib/query";
 
 const SORTS: ProjectSort[] = ["updated", "stars", "created", "name"];
 
@@ -84,13 +88,16 @@ export function ProjectCatalogue({ items }: { items: ProjectItem[] }) {
     }
   }, []);
 
-  const update = useCallback((patch: Partial<View>) => {
-    setView((current) => {
-      const next = { ...current, page: 1, ...patch };
+  // The URL write stays out of the state updater: Next routes on
+  // `replaceState`, and a router update during render is an error.
+  const update = useCallback(
+    (patch: Partial<View>) => {
+      const next = { ...view, page: 1, ...patch };
+      setView(next);
       writeView(next);
-      return next;
-    });
-  }, []);
+    },
+    [view]
+  );
 
   const handleSearch = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -143,7 +150,12 @@ export function ProjectCatalogue({ items }: { items: ProjectItem[] }) {
         {t("projectCount", { count: result.totalCount })}
         {view.q.trim() ? ` ${t("matching", { query: view.q.trim() })}` : ""}
       </p>
-      {result.repos.length > 0 ? <RepoList repos={result.repos} /> : null}
+      {result.repos.length > 0 ? (
+        <RepoList
+          minRows={result.totalPages > 1 ? PROJECTS_PER_PAGE : 0}
+          repos={result.repos}
+        />
+      ) : null}
       {result.totalPages > 1 ? (
         <nav aria-label="Pagination" className="pager">
           <button
