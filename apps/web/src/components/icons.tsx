@@ -39,15 +39,6 @@ export function XIcon(props: IconProps) {
   );
 }
 
-export function LinkedInIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0" />
-      <rect height="16" rx="2.5" width="16" x="4" y="4" />
-    </Svg>
-  );
-}
-
 export function FileIcon(props: IconProps) {
   return (
     <Svg {...props}>

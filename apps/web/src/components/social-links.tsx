@@ -2,14 +2,13 @@
 
 import { analytics } from "@repo/analytics";
 import { useCallback } from "react";
-import { FileIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
+import { FileIcon, GitHubIcon, XIcon } from "@/components/icons";
 import type { SocialIcon } from "@/modules/home/consts/social-links";
 import { socialLinks } from "@/modules/home/consts/social-links";
 
 const ICONS = {
   fileText: FileIcon,
   github: GitHubIcon,
-  linkedin: LinkedInIcon,
   twitter: XIcon,
 } satisfies Record<SocialIcon, typeof GitHubIcon>;
 
