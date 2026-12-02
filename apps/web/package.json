@@ -19,7 +19,7 @@
     "@repo/i18n": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "dotenv": "catalog:",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "next-intl": "^4.16.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -27,7 +27,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@next/playwright": "16.4.6",
+    "@next/playwright": "16.5.0",
     "@playwright/test": "1.65.1",
     "@repo/config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
