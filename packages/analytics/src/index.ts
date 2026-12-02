@@ -42,7 +42,6 @@ export const analytics = {
   localeSwitch: (from: string, to: string) =>
     trackEvent("locale-switch", { from, to }),
   projectClick: (name: string) => trackEvent("project-click", { name }),
-  resumeDownload: () => trackEvent("resume-download"),
   socialClick: (platform: string) => trackEvent("social-click", { platform }),
   themeToggle: (theme: "light" | "dark") =>
     trackEvent("theme-toggle", { theme }),

@@ -39,12 +39,11 @@ export function XIcon(props: IconProps) {
   );
 }
 
-export function FileIcon(props: IconProps) {
+/** A sound wave: bars of different heights. */
+export function WaveIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-      <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" />
-      <path d="M9 13h6M9 17h6" />
+      <path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />
     </Svg>
   );
 }

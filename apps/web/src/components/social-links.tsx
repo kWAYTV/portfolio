@@ -2,14 +2,14 @@
 
 import { analytics } from "@repo/analytics";
 import { useCallback } from "react";
-import { FileIcon, GitHubIcon, XIcon } from "@/components/icons";
+import { GitHubIcon, WaveIcon, XIcon } from "@/components/icons";
 import type { SocialIcon } from "@/modules/home/consts/social-links";
 import { socialLinks } from "@/modules/home/consts/social-links";
 
 const ICONS = {
-  fileText: FileIcon,
   github: GitHubIcon,
   twitter: XIcon,
+  wave: WaveIcon,
 } satisfies Record<SocialIcon, typeof GitHubIcon>;
 
 function SocialLink({
@@ -24,9 +24,6 @@ function SocialLink({
   const Icon = ICONS[icon];
   const handleClick = useCallback(() => {
     analytics.socialClick(text);
-    if (text === "resume") {
-      analytics.resumeDownload();
-    }
   }, [text]);
 
   return (

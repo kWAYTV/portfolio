@@ -1,4 +1,4 @@
-export type SocialIcon = "github" | "twitter" | "fileText";
+export type SocialIcon = "github" | "twitter" | "wave";
 
 export const socialLinks: ReadonlyArray<{
   href: string;
@@ -8,8 +8,8 @@ export const socialLinks: ReadonlyArray<{
   { href: "https://github.com/kWAYTV", icon: "github", text: "github" },
   { href: "https://twitter.com/ogeperc", icon: "twitter", text: "twitter" },
   {
-    href: "https://gitroll.io/profile/uezq54oxIk4VFZkLigfxGmGgm57z1",
-    icon: "fileText",
-    text: "resume",
+    href: "https://syntheticpressure.com/",
+    icon: "wave",
+    text: "synthetic pressure",
   },
 ];
